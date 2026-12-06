@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Medidor de Fuga · Cesia Donis</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --petroleo:#18384E; --hondo:#16252E; --crema:#F5F0E7; --crema-cl:#FAF8F3;
+  --salvia:#B3CAA8; --beige:#D8C9B3; --nar:#A5451C; --nar-lt:#F0A070;
+  --tinta:#1d3243; --linea:rgba(24,56,78,.16); --panel:#fff; --suave:rgba(24,56,78,.05);
+  --verde:#2f5d3a;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--crema-cl);color:var(--tinta);font-size:16px;line-height:1.5;
+  padding-bottom:env(safe-area-inset-bottom,0)}
+.caja{max-width:760px;margin-inline:auto;padding-inline:18px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--nar);outline-offset:2px}
+
+header{background:linear-gradient(155deg,#1E4259 0%,#16252E 100%);color:var(--crema);padding:28px 0 26px}
+.raya{width:48px;height:5px;background:var(--nar-lt);margin-bottom:14px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(32px,8vw,44px);line-height:1.02}
+.sub{font-size:13px;color:rgba(245,240,231,.62);margin-top:8px;letter-spacing:.02em}
+.lede{margin-top:14px;font-size:16px;color:rgba(245,240,231,.86);max-width:52ch}
+
+main{padding:24px 0 80px}
+h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;color:var(--petroleo)}
+h3{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--nar);margin:34px 0 10px}
+.guia{font-size:14.5px;color:rgba(29,50,67,.72);margin-top:6px}
+.panel{background:var(--panel);border:1px solid var(--linea);padding:18px}
+
+/* ---- carga ---- */
+.drop{border:2px dashed var(--linea);background:var(--panel);padding:26px 18px;text-align:center;display:flex;
+  flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+.drop.over{border-color:var(--nar);background:rgba(240,160,112,.1)}
+.drop b{font-size:17px;color:var(--petroleo)}
+.drop .p{font-size:13.5px;color:rgba(29,50,67,.65)}
+.btn{background:var(--nar);border:1px solid var(--nar);color:#fff;font-weight:700;font-size:14px;letter-spacing:.06em;
+  text-transform:uppercase;padding:14px 20px;border-radius:2px;min-height:48px}
+.btn:hover{background:var(--petroleo);border-color:var(--petroleo)}
+.btn:disabled{opacity:.45;cursor:not-allowed;background:var(--nar)}
+.btn.sec{background:none;color:var(--petroleo);border-color:var(--linea)}
+.btn.sec:hover{border-color:var(--nar);color:var(--nar)}
+.btn.ancho{width:100%}
+.fila-btn{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.fila-btn .btn{flex:1 1 200px}
+.archivos{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.archivos li{background:var(--panel);border:1px solid var(--linea);padding:12px 14px;display:flex;gap:10px;
+  align-items:flex-start;justify-content:space-between}
+.archivos .nom{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.archivos .st{font-size:13px;color:rgba(29,50,67,.62);margin-top:2px}
+.archivos .st.ok{color:var(--verde)} .archivos .st.mal{color:var(--nar)}
+.archivos .x{background:none;border:none;color:rgba(29,50,67,.4);font-size:20px;line-height:1;padding:4px 8px}
+.privado{display:flex;gap:12px;align-items:flex-start;background:rgba(179,202,168,.28);border-left:4px solid var(--salvia);
+  padding:14px 16px;margin-top:18px;font-size:14px}
+.privado b{color:var(--petroleo)}
+.opciones{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;align-items:center;font-size:14px}
+.opciones select{font:inherit;padding:8px 10px;border:1px solid var(--linea);background:var(--panel);color:var(--tinta);border-radius:2px}
+.barra-prog{height:6px;background:var(--suave);margin-top:8px;overflow:hidden}
+.barra-prog i{display:block;height:100%;background:var(--nar);width:0;transition:width .3s}
+
+/* ---- resultado ---- */
+.gran{background:linear-gradient(160deg,#1E4259 0%,#16252E 100%);color:var(--crema);padding:26px 22px;margin-top:4px}
+.gran .k{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--nar-lt)}
+.gran .v{font-family:var(--serif);font-size:clamp(46px,13vw,72px);line-height:1;margin-top:8px;font-variant-numeric:tabular-nums}
+.gran .v small{font-family:var(--sans);font-size:18px;color:rgba(245,240,231,.7);font-weight:600}
+.gran .t{font-size:16px;color:rgba(245,240,231,.86);margin-top:10px}
+.gran .base{font-size:13px;color:rgba(245,240,231,.55);margin-top:12px}
+
+.accion{background:var(--panel);border:1px solid var(--linea);border-top:4px solid var(--nar);padding:18px;margin-top:12px}
+.accion .cab{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.accion .n{font-family:var(--serif);font-size:30px;color:var(--nar);line-height:1}
+.accion h4{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.2;color:var(--petroleo);margin-top:6px}
+.accion .monto{font-weight:800;font-size:19px;color:var(--verde);white-space:nowrap;font-variant-numeric:tabular-nums}
+.accion .monto small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(29,50,67,.5);text-align:right}
+.accion p{font-size:15px;margin-top:8px}
+.accion .hoy{font-size:13.5px;color:rgba(29,50,67,.66);margin-top:8px}
+.accion ul{margin:10px 0 0 18px;font-size:14.5px}
+.accion li{margin-top:3px}
+.ajuste{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13.5px;color:rgba(29,50,67,.75)}
+.ajuste input[type=range]{flex:1;accent-color:var(--nar);min-height:32px}
+.ajuste b{min-width:46px;text-align:right;color:var(--petroleo)}
+.otras .accion{border-top-color:var(--beige)}
+.otras .accion .n{color:var(--beige)}
+
+.cal{background:var(--panel);border:1px solid var(--linea)}
+.cal .m{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:13px 16px;border-top:1px solid var(--linea);align-items:baseline}
+.cal .m .que{grid-column:1/-1;order:3}
+.cal .m:first-child{border-top:none}
+.cal .mes{font-weight:800;color:var(--petroleo)}
+.cal .que{font-size:14px;color:rgba(29,50,67,.75)}
+.cal .lib{font-weight:800;color:var(--verde);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.cal .lib small{display:block;font-weight:600;font-size:12px;color:rgba(29,50,67,.55)}
+.cal .vacio{padding:16px;color:rgba(29,50,67,.6);font-size:14.5px}
+
+.rank{background:var(--panel);border:1px solid var(--linea);padding:6px 16px}
+.rank .r{padding:12px 0;border-top:1px solid var(--linea)}
+.rank .r:first-child{border-top:none}
+.rank .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rank .nom{font-weight:700;color:var(--petroleo);font-size:15px}
+.rank .val{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank .val small{font-weight:600;color:rgba(29,50,67,.55);font-size:12px}
+.rank .bar{height:8px;background:var(--suave);margin-top:7px}
+.rank .bar i{display:block;height:100%}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:2px;margin-left:6px;vertical-align:2px}
+.tag.nec{background:rgba(179,202,168,.45);color:#2f5d3a}
+.tag.com{background:rgba(24,56,78,.1);color:var(--petroleo)}
+.tag.dis{background:rgba(240,160,112,.25);color:var(--nar)}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:10px;color:rgba(29,50,67,.7)}
+
+.resumen3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:10px}
+.resumen3 > div{background:var(--panel);border:1px solid var(--linea);padding:14px}
+.resumen3 .k{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(29,50,67,.55)}
+.resumen3 .v{font-family:var(--serif);font-size:clamp(19px,5.4vw,26px);color:var(--petroleo);margin-top:4px;font-variant-numeric:tabular-nums}
+
+.aviso{background:rgba(165,69,28,.07);border-left:4px solid var(--nar);padding:13px 16px;margin-top:12px;font-size:14.5px}
+.aviso b{color:var(--petroleo)}
+.aviso.suave{background:rgba(179,202,168,.25);border-left-color:var(--salvia)}
+
+details.rev{background:var(--panel);border:1px solid var(--linea);margin-top:8px}
+details.rev summary{padding:14px 16px;cursor:pointer;font-weight:700;color:var(--petroleo);display:flex;justify-content:space-between;gap:10px;list-style:none}
+details.rev summary::-webkit-details-marker{display:none}
+details.rev summary::after{content:'+';color:var(--nar);font-size:20px;line-height:1}
+details.rev[open] summary::after{content:'−'}
+details.rev summary span.s{font-weight:600;color:rgba(29,50,67,.6);font-size:14px;margin-left:auto}
+.tx{border-top:1px solid var(--linea);padding:10px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px}
+.tx .d{overflow-wrap:anywhere}
+.tx .f{font-size:12px;color:rgba(29,50,67,.55)}
+.tx .a{font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tx select{grid-column:1/-1;font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid var(--linea);background:var(--crema-cl);color:var(--tinta);border-radius:2px;max-width:100%}
+
+.estados{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:14px}
+.estados div{display:flex;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--linea);padding:10px 14px}
+
+.pie{margin-top:44px;padding-top:16px;border-top:1px solid var(--linea);font-size:12px;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(29,50,67,.45);font-weight:700;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nota-legal{font-size:12.5px;color:rgba(29,50,67,.55);margin-top:14px}
+[hidden]{display:none!important}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(22,37,46,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-caja{background:var(--panel);border-top:5px solid var(--nar);padding:22px;max-width:440px;width:100%}
+.modal-caja h4{font-family:var(--serif);font-weight:400;font-size:23px;color:var(--petroleo)}
+.modal-caja p{font-size:14.5px;color:rgba(29,50,67,.75);margin-top:6px}
+.modal-caja input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--linea);margin-top:14px;border-radius:2px}
+
+@media print{
+  header{padding:14px 0}
+  .no-print,#pantallaCarga{display:none!important}
+  body{background:#fff}
+  .accion,.cal,.rank,.gran{break-inside:avoid}
+  details.rev{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="caja">
+    <div class="raya"></div>
+    <h1>Medidor de Fuga</h1>
+    <div class="sub">Cesia Donis · Restauración Financiera</div>
+    <p class="lede">Sube los estados de cuenta de tu tarjeta de crédito y descubre cuánto dinero puedes recuperar cada mes, sin dejar de vivir.</p>
+  </div>
+</header>
+
+<main class="caja">
+
+  <!-- =============== PANTALLA 1: CARGA =============== -->
+  <section id="pantallaCarga">
+    <h2>Sube tus estados de cuenta</h2>
+    <p class="guia">Hasta 6 meses de <b>la misma tarjeta</b>. Mientras más meses, más claro se ve el patrón. Funciona mejor con el PDF que descargas de la banca en línea.</p>
+
+    <div class="drop" id="drop">
+      <b>Toca para elegir tus archivos</b>
+      <span class="p">PDF del banco (lo mejor) · foto o captura · CSV</span>
+      <input type="file" id="archivo" multiple accept="application/pdf,image/*,.csv,.txt,text/csv,text/plain" hidden>
+      <button class="btn" type="button" id="bElegir">Elegir archivos</button>
+    </div>
+
+    <ul class="archivos" id="listaArchivos"></ul>
+
+    <div class="opciones">
+      <label>Moneda
+        <select id="moneda">
+          <option value="$">$ (pesos / dólares)</option>
+          <option value="Q">Q (quetzales)</option>
+          <option value="L">L (lempiras)</option>
+          <option value="₡">₡ (colones)</option>
+          <option value="S/">S/ (soles)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="fila-btn">
+      <button class="btn" type="button" id="bAnalizar" disabled>Analizar mis estados</button>
+      <button class="btn sec" type="button" id="bEjemplo">Ver un ejemplo</button>
+    </div>
+    <div class="barra-prog" id="prog" hidden><i></i></div>
+    <p class="guia" id="msgCarga" aria-live="polite"></p>
+
+    <div class="privado">
+      <span aria-hidden="true">🔒</span>
+      <div><b>Tus estados de cuenta no salen de tu teléfono.</b> Todo se lee y se calcula aquí mismo, en tu navegador. No se sube nada a ningún servidor y no se guarda nada: al cerrar esta página, todo se borra.</div>
+    </div>
+  </section>
+
+  <!-- =============== PANTALLA 2: RESULTADO =============== -->
+  <section id="pantallaResultado" hidden>
+
+    <div class="gran" id="gran"></div>
+    <div id="acciones"></div>
+
+    <h3>Dinero que se libera solo</h3>
+    <p class="guia">Compras a meses que terminan pronto. Si no metes compras nuevas a meses, este dinero vuelve a tu bolsillo sin hacer nada.</p>
+    <div class="cal" id="calendario"></div>
+
+    <h3>En qué se va tu tarjeta</h3>
+    <p class="guia">Promedio por mes, de mayor a menor.</p>
+    <div class="leyenda">
+      <span><span class="tag nec">Necesario</span> lo que sostiene tu casa</span>
+      <span><span class="tag com">Compromiso</span> ya está pactado</span>
+      <span><span class="tag dis">Elección</span> aquí está el margen</span>
+    </div>
+    <div class="resumen3" id="resumen3"></div>
+    <div class="rank" id="ranking" style="margin-top:10px"></div>
+
+    <div id="otras" class="otras"></div>
+
+    <div id="avisos"></div>
+
+    <h3>Revisa lo que leímos</h3>
+    <p class="guia">Si algo quedó en la categoría equivocada, cámbialo. El cálculo se actualiza solo, y el cambio se aplica a todas las compras de ese comercio.</p>
+    <div id="revision"></div>
+    <div class="estados" id="estadosLeidos"></div>
+
+    <div class="fila-btn no-print">
+      <button class="btn" type="button" id="bImprimir">Guardar como PDF</button>
+      <button class="btn sec" type="button" id="bOtra">Empezar de nuevo</button>
+    </div>
+    <p class="nota-legal">Este análisis es educativo y se basa solo en lo que aparece en los estados de cuenta que subiste. No es asesoría financiera personalizada. Las categorías se asignan por el nombre del comercio y pueden equivocarse: revísalas.</p>
+  </section>
+
+  <div class="modal" id="modalClave" hidden role="dialog" aria-modal="true" aria-labelledby="mcTit">
+    <form class="modal-caja" id="formClave">
+      <h4 id="mcTit">Este PDF tiene contraseña</h4>
+      <p id="mcTxt"></p>
+      <input type="password" id="mcInput" autocomplete="off" aria-label="Contraseña del PDF">
+      <div class="fila-btn">
+        <button class="btn" type="submit">Abrir</button>
+        <button class="btn sec" type="button" id="mcSaltar">Saltar este archivo</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="pie"><span>Medidor de Fuga · 3 Hilos</span><span>Cesia Donis</span></div>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* =====================================================================
+   1. CONFIGURACIÓN: categorías y palabras clave
+   ===================================================================== */
+// tipo: nec = necesario, com = compromiso, dis = discrecional (elección)
+var CATS = {
+  super:      {nom:'Súper y despensa',             tipo:'nec', color:'#7FA36F'},
+  servicios:  {nom:'Servicios de la casa',         tipo:'nec', color:'#8FB27F'},
+  educacion:  {nom:'Colegiaturas y educación',     tipo:'nec', color:'#9FBF90'},
+  salud:      {nom:'Salud y farmacia',             tipo:'nec', color:'#6E9560'},
+  transporte: {nom:'Transporte y gasolina',        tipo:'nec', color:'#A9C69B'},
+  seguros:    {nom:'Seguros',                      tipo:'nec', color:'#B3CAA8'},
+  mascotas:   {nom:'Mascotas',                     tipo:'nec', color:'#BCD3B0'},
+  cuotas:     {nom:'Cuotas a meses',               tipo:'com', color:'#18384E'},
+  banco:      {nom:'Intereses y cargos del banco', tipo:'com', color:'#3E5E73'},
+  subs:       {nom:'Suscripciones',                tipo:'dis', color:'#A5451C'},
+  delivery:   {nom:'Comida a domicilio',           tipo:'dis', color:'#B5562B'},
+  restaurant: {nom:'Restaurantes y cafés',         tipo:'dis', color:'#C0683A'},
+  conven:     {nom:'Tiendas de conveniencia',      tipo:'dis', color:'#CB7A4B'},
+  ropa:       {nom:'Ropa y calzado',               tipo:'dis', color:'#D58C5D'},
+  tiendas:    {nom:'Tiendas y compras en línea',   tipo:'dis', color:'#DE9E71'},
+  entrete:    {nom:'Entretenimiento y salidas',    tipo:'dis', color:'#E6AF86'},
+  belleza:    {nom:'Belleza y cuidado personal',   tipo:'dis', color:'#ECBF9C'},
+  viajes:     {nom:'Viajes',                       tipo:'dis', color:'#F0CDB0'},
+  otros:      {nom:'Otros (sin identificar)',      tipo:'dis', color:'#D8C9B3'}
+};
+var ORDEN_CATS = Object.keys(CATS);
+
+// El orden importa: la primera coincidencia gana.
+var REGLAS = [
+  ['banco',      /\b(INTERES|INTERESES|IVA|I\.V\.A|COMISION|ANUALIDAD|CUOTA ANUAL|MEMBRESIA ANUAL|PAGO TARDIO|GASTOS DE COBRANZA|CARGO POR|SEGURO DE (LA )?TARJETA|PROTECCION DE (SALDO|TARJETA))\b/],
+  ['delivery',   /(UBER ?EATS|RAPPI|DIDI ?FOOD|PEDIDOS ?YA|SIN DELANTAL|GLOVO|\bHUGO\b|JUSTO|CORNERSHOP)/],
+  ['subs',       /(NETFLIX|SPOTIFY|DISNEY|HBO|\bMAX\.COM|PRIME ?VIDEO|AMAZON PRIME|AMZN PRIME|PRIMEVIDEO|APPLE\.COM|APPLE COM|ITUNES|ICLOUD|YOUTUBE|GOOGLE ONE|GOOGLE \*|GOOGLE PLAY|PARAMOUNT|STAR ?PLUS|STAR\+|\bVIX\b|CRUNCHYROLL|MUBI|CLARO ?VIDEO|BLIM|CANVA|ADOBE|MICROSOFT|XBOX|PLAYSTATION|NINTENDO|DROPBOX|OPENAI|CHATGPT|DUOLINGO|AUDIBLE|KINDLE|DEEZER|TIDAL|SMART ?FIT|SPORTS ?WORLD|ANYTIME FITNESS|GYM|PLATZI|PATREON|ONLYFANS|TINDER|BUMBLE|LINKEDIN|NOTION|ZOOM)/],
+  ['transporte', /(GASOLIN|PEMEX|\bSHELL\b|\bMOBIL\b|\bBP\b|G500|OXXO ?GAS|ARCO ?GAS|PUMA ENERGY|TEXACO|\bUNO\b|\bUBER\b|DIDI|CABIFY|INDRIVE|TELEVIA|\bIAVE\b|\bPASE\b|CASETA|ESTACIONAM|PARKING|METRO|AUTOPISTA|LLANTA|SERVICIO AUTOMOTRIZ|TALLER)/],
+  ['conven',     /(OXXO|7 ?-?ELEVEN|SEVEN ELEVEN|CIRCLE ?K|\bEXTRA\b|KIOSKO|SIX\b|AM ?PM|TIENDA DE CONVENIENCIA)/],
+  ['super',      /(WAL ?MART|WALMEX|BODEGA AURRERA|AURRERA|SORIANA|CHEDRAUI|LA COMER|\bHEB\b|H E B|COSTCO|SAMS|SAM S CLUB|SUPERAMA|CITY MARKET|FRESKO|CALIMAX|CASA LEY|\bPAIZ\b|LA TORRE|LA DESPENSA|MAXI ?DESPENSA|PRICESMART|SUPERMERCADO|\bSUPER\b|MERCADO|CARNICERIA|FRUTERIA|ABARROTES|PANADERIA|3B\b|TIENDAS 3B|NETO\b)/],
+  ['servicios',  /(\bCFE\b|TELMEX|TOTAL ?PLAY|\bIZZI\b|MEGACABLE|TELCEL|AT ?& ?T|\bATT\b|MOVISTAR|\bCLARO\b|\bTIGO\b|SACMEX|\bAGUA\b|SIAPA|NATURGY|GAS NATURAL|GAS LP|\bGAS\b|EEGSA|ENERGUATE|EMPAGUA|SKY\b|DISH\b|PREDIAL|MANTENIMIENTO)/],
+  ['educacion',  /(COLEGIO|ESCUELA|INSTITUTO|UNIVERSIDAD|\bUNIV|COLEGIATURA|KINDER|GUARDERIA|LIBRERIA|PAPELERIA|UDEMY|COURSERA|INSCRIPCION)/],
+  ['salud',      /(FARMACIA|\bFARM\b|BENAVIDES|SIMILARES|SAN PABLO|DEL AHORRO|GUADALAJARA|CRUZ VERDE|GALENO|HOSPITAL|MEDIC|DOCTOR|\bDR\b|DENTAL|DENTIST|LABORATORIO|CHOPO|SALUD DIGNA|OPTICA|CLINICA|PSICOLOG|TERAPIA)/],
+  ['seguros',    /(SEGURO|\bGNP\b|\bAXA\b|METLIFE|QUALITAS|MAPFRE|ALLIANZ|ZURICH|ASEGURADORA)/],
+  ['mascotas',   /(PETCO|\+?KOTA|MAS KOTA|VETERINAR|PET ?SHOP)/],
+  ['restaurant', /(STARBUCKS|\bCAFE\b|CAFETERIA|COFFEE|RESTAUR|\bREST\b|TAQUER|TACOS|POLLO|PIZZA|BURGER|MC ?DONALD|\bKFC\b|DOMINO|LITTLE CAESAR|SUSHI|\bVIPS\b|SANBORNS|\bTOKS\b|ITALIANNIS|CHILI|WINGS|CAMPERO|DUNKIN|SUBWAY|CARL S JR|POPEYES|BURRITO|COCINA|ANTOJITOS|BISTRO|GRILL|CANTINA|MARISCOS|PARRILLA|HELADO|NIEVES|PASTELERIA|PANERA|CREPE|BOBA|JUGOS)/],
+  ['ropa',       /(\bZARA\b|\bH ?& ?M\b|\bHM\b|PULL ?& ?BEAR|BERSHKA|STRADIVARIUS|SHEIN|\bC ?& ?A\b|\bCYA\b|SUBURBIA|PRICE SHOES|\bNIKE\b|ADIDAS|INNOVASPORT|\bMARTI\b|CUIDADO CON EL PERRO|AMERICAN EAGLE|FOREVER ?21|PAYLESS|ANDREA|FLEXI|LEVI|PUMA\b|CALZADO|ZAPAT|BOUTIQUE|ROPA|MASSIMO|MANGO|OLD NAVY|GAP\b|TOMMY|SKECHERS|CHARLY|NAVY)/],
+  ['tiendas',    /(LIVERPOOL|PALACIO DE HIERRO|SEARS|COPPEL|ELEKTRA|AMAZON|AMZN|MERCADO ?LIBRE|MERCADOLIBRE|MERCADOPAGO|MERPAGO|TEMU|ALIEXPRESS|HOME DEPOT|OFFICE DEPOT|OFFICEMAX|BEST BUY|SAMSUNG|APPLE STORE|ISHOP|MIXUP|WALDOS|MINISO|DOLLAR|SODIMAC|IKEA|CIMACO|DEL SOL|TOYS|JUGUET|BEBE|PAYPAL|CLIP\b)/],
+  ['entrete',    /(CINEPOLIS|CINEMEX|\bCINE\b|TICKETMASTER|ETICKET|BOLETO|\bBAR\b|ANTRO|BOLICHE|STEAM|PARQUE|SIX FLAGS|KIDZANIA|MUSEO|TEATRO|CONCIERTO|BILLAR|KARAOKE|CERVECER|VINOS|LICOR|LA EUROPEA|EVENTO)/],
+  ['belleza',    /(SALON|ESTETICA|BARBER|\bSPA\b|\bUNAS\b|NAILS|SEPHORA|ULTA|\bMAC\b|BELLEZA|FRAGANCI|PERFUM|COSMETIC|MAQUILLAJE|PEINADO|DEPILA)/],
+  ['viajes',     /(AEROMEXICO|VOLARIS|VIVA ?AEROBUS|AVIANCA|\bCOPA\b|\bTAG\b|AEROLINEA|AIRLINES|HOTEL|AIRBNB|BOOKING|EXPEDIA|DESPEGAR|\bADO\b|ETN\b|PRIMERA PLUS|HOSTAL|RESORT)/]
+];
+
+var RX_CREDITO = /(SU PAGO|PAGO RECIBIDO|PAGO GRACIAS|GRACIAS POR SU PAGO|PAGO DE TARJETA|PAGO TDC|PAGO TC|PAGO EN LINEA|PAGO INTERBANCARIO|PAGO SPEI|PAGO POR|\bABONO|DEVOLUCION|BONIFICACION|REEMBOLSO|REVERSO|REVERSION|CANCELACION|AJUSTE A FAVOR|CREDITO A SU CUENTA|CASHBACK)/;
+var RX_RESUMEN = /(SALDO (ANTERIOR|ACTUAL|NUEVO|AL CORTE|DEUDOR|INSOLUTO|PROMEDIO)|PAGO MINIMO|PAGO PARA NO GENERAR|LIMITE DE CREDITO|CREDITO DISPONIBLE|FECHA LIMITE|TOTAL DE (CARGOS|ABONOS|COMPRAS)|^TOTAL\b|SUBTOTAL)/;
+var RX_MSI_SECCION = /(MESES SIN INTERESES|MESES CON INTERESES|COMPRAS? DIFERIDAS?|CARGOS DIFERIDOS|PLAN(ES)? DE PAGOS?|COMPRAS A (MESES|PLAZOS|CUOTAS)|EXTRAFINANCIAMIENTO|VISACUOTAS|\bMSI\b)/;
+var RX_MOV_SECCION = /(DETALLE DE (MOVIMIENTOS|CARGOS|OPERACIONES)|MOVIMIENTOS DEL PERIODO|CARGOS REGULARES|CARGOS,? ABONOS|COMPRAS Y CARGOS|TRANSACCIONES DEL PERIODO)/;
+var RX_CUOTA = /\b(?:PAGO\s+|CUOTA\s+|PARC(?:IALIDAD)?\s+)?(\d{1,2})\s*(?:DE|\/)\s*(\d{1,2})\b/i;
+
+var MESES_N = {ENE:1,JAN:1,FEB:2,MAR:3,ABR:4,APR:4,MAY:5,JUN:6,JUL:7,AGO:8,AUG:8,SEP:9,SEPT:9,SET:9,OCT:10,NOV:11,DIC:12,DEC:12};
+var MESES_L = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var MESES_C = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+/* =====================================================================
+   2. UTILIDADES
+   ===================================================================== */
+var SIM = '$';
+function $(s){ return document.querySelector(s); }
+function el(t, cls, txt){ var e = document.createElement(t); if(cls) e.className = cls; if(txt !== undefined) e.textContent = txt; return e; }
+function fmt(v){ v = Math.round(v || 0); return (v < 0 ? '−' : '') + SIM + Math.abs(v).toLocaleString('es-MX'); }
+function fmt10(v){ return fmt(Math.floor((v || 0) / 10) * 10); }
+function norm(s){
+  return String(s || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^A-Z0-9&\+\.\*\/ ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function clave(desc){
+  // nombre de comercio comparable entre meses
+  var s = norm(desc)
+    .replace(/^(PAYPAL|MERPAGO|MERCADOPAGO|CLIP ?MX|CLIP|SQ|SR|DLO|DL|EBANX|PAYU|CONEKTA|OPENPAY|STRIPE|NETPAY|IZETTLE|SUMUP)\s*\*\s*/, '')
+    .replace(RX_CUOTA, ' ')
+    .replace(/[0-9\*\.\/]+/g, ' ')
+    .replace(/\b(MX|MEX|GT|CDMX|SA DE CV|SA|CV|S A|INC|LLC|COM|WWW|EMV|POS|INT|CONTACTLESS)\b/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return s.split(' ').slice(0, 3).join(' ') || norm(desc).slice(0, 18);
+}
+function categoriza(desc){
+  var s = ' ' + norm(desc) + ' ', s2 = s.replace(/[\*\.\/]/g, ' ').replace(/\s+/g, ' ');
+  for(var i = 0; i < REGLAS.length; i++){ if(REGLAS[i][1].test(s) || REGLAS[i][1].test(s2)) return REGLAS[i][0]; }
+  return 'otros';
+}
+function parseMonto(s){
+  var neg = /^\s*-/.test(s) || /(-|CR)\s*$/i.test(s);
+  var v = parseFloat(String(s).replace(/[^0-9.]/g, ''));
+  return isFinite(v) ? (neg ? -v : v) : null;
+}
+function mkFecha(d, m, y){
+  if(!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+  if(y !== null && y !== undefined && y < 100) y += 2000;
+  return {d:d, m:m, y:(y || null)};
+}
+function mesTxt(m){ var k = String(m).toUpperCase().replace('.', ''); return MESES_N[k] || MESES_N[k.slice(0,3)] || null; }
+
+// fecha al inicio de la línea: 15/10/2026 · 15-oct-26 · 15 OCT · 2026-10-15 · 15/10
+var RX_F_ISO = /^(\d{4})[\-\/](\d{1,2})[\-\/](\d{1,2})\b/;
+var RX_F_DMY = /^(\d{1,2})[\/\-\. ]([A-Za-z]{3,4}\.?|\d{1,2})(?:[\/\-\. ](\d{4}|\d{2})(?![\d\.,]))?/;
+function leeFechaInicio(s){
+  var m = s.match(RX_F_ISO);
+  if(m){ var f = mkFecha(+m[3], +m[2], +m[1]); if(f) return {f:f, len:m[0].length}; }
+  m = s.match(RX_F_DMY);
+  if(m){
+    var mes = /\d/.test(m[2]) ? +m[2] : mesTxt(m[2]);
+    var y = m[3] ? +m[3] : null;
+    // si el "año" de 2 dígitos parece un monto (p.ej. "15/10 12.50"), ignóralo
+    var f2 = mkFecha(+m[1], mes, y);
+    if(f2) return {f:f2, len:m[0].length};
+  }
+  return null;
+}
+function leeFechaLibre(s){
+  var r = /(\d{1,2})[\/\-\. ]([A-Za-z]{3,4}\.?|\d{1,2})[\/\-\. ](\d{4}|\d{2})/g, m;
+  var iso = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if(iso) return mkFecha(+iso[3], +iso[2], +iso[1]);
+  while((m = r.exec(s))){
+    var mes = /\d/.test(m[2]) ? +m[2] : mesTxt(m[2]);
+    var f = mkFecha(+m[1], mes, +m[3]);
+    if(f) return f;
+  }
+  return null;
+}
+var RX_MONTOS = /(?:^|[\s\$])(-\s?)?\$?\s?((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2})(?!\d)(\s?(?:CR|-))?/g;
+
+/* =====================================================================
+   3. LECTOR: texto de un estado de cuenta -> movimientos y cuotas
+   ===================================================================== */
+function analizaTexto(texto, nombre){
+  var lineas = String(texto).split(/\r?\n/).map(function(l){ return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  var est = {nombre:nombre, corte:null, movs:[], cuotas:[], intereses:0, avisos:[], lineas:lineas.length};
+  var seccion = 'mov';
+
+  // fecha de corte
+  var plano = lineas.join('\n');
+  var pc = plano.match(/fecha\s+de\s+corte[^\n\d]{0,25}([^\n]{0,30})/i) ||
+           plano.match(/periodo[^\n]{0,60}?\bal\s+([^\n]{0,25})/i) ||
+           plano.match(/\bcorte[:\s]+([^\n]{0,25})/i);
+  if(pc) est.corte = leeFechaLibre(pc[1]);
+
+  lineas.forEach(function(l){
+    var N = norm(l);
+    var montos = [], m;
+    RX_MONTOS.lastIndex = 0;
+    while((m = RX_MONTOS.exec(l))){ montos.push(parseMonto((m[1] || '') + m[2] + (m[3] || ''))); }
+
+    if(!montos.length){
+      if(RX_MSI_SECCION.test(N)) seccion = 'msi';
+      else if(RX_MOV_SECCION.test(N)) seccion = 'mov';
+      return;
+    }
+
+    // fecha(s) al inicio
+    var resto = l, fecha = null, fi = leeFechaInicio(resto);
+    if(fi){ fecha = fi.f; resto = resto.slice(fi.len).trim(); var f2 = leeFechaInicio(resto); if(f2){ resto = resto.slice(f2.len).trim(); } }
+
+    var desc = resto.replace(RX_MONTOS, ' ').replace(/\$/g, ' ').replace(/\s+/g, ' ').trim();
+    var D = norm(desc);
+    if(!D || !/[A-Z]{2,}/.test(D)) return;
+    var cu = D.match(RX_CUOTA);
+    var esCuota = cu && +cu[1] >= 1 && +cu[2] >= 2 && +cu[1] <= +cu[2] && +cu[2] <= 60 &&
+                  (seccion === 'msi' || /MSI|MESES|DIFERID|CUOTA|PARC|PLAN|PAGO \d/.test(D) || montos.length >= 2 || /\d\s*\/\s*\d/.test(desc));
+
+    if(!fecha && !(esCuota && seccion === 'msi')){
+      // líneas de resumen: solo rescatamos intereses
+      if(/INTERES/.test(D) && !/TASA|ANUAL|%/.test(D) && montos[0] > 0) est._intResumen = Math.max(est._intResumen || 0, montos[0]);
+      return;
+    }
+    if(RX_RESUMEN.test(D)) return;
+
+    if(esCuota){
+      var k = +cu[1], n = +cu[2], pos = montos.filter(function(x){ return x > 0; });
+      if(!pos.length) return;
+      var mensual = Math.min.apply(null, pos);
+      // si una cantidad es "monto original" = mensual * n, úsala para confirmar
+      for(var i = 0; i < pos.length; i++){
+        for(var j = 0; j < pos.length; j++){
+          if(i !== j && Math.abs(pos[i] * n - pos[j]) <= Math.max(2, pos[j] * 0.02)){ mensual = pos[i]; }
+        }
+      }
+      est.cuotas.push({desc:desc.replace(RX_CUOTA, '').trim() || desc, clave:clave(desc), k:k, n:n, mensual:mensual, fecha:fecha});
+      return;
+    }
+
+    var monto = montos[montos.length - 1];
+    if(monto === null) return;
+    if(monto < 0 || RX_CREDITO.test(D)){ return; } // pagos y abonos no son gasto
+    if(monto === 0) return;
+    est.movs.push({fecha:fecha, desc:desc, clave:clave(desc), monto:monto, cat:categoriza(desc)});
+  });
+
+  // cuotas duplicadas dentro del mismo estado (sección MSI + cargo del mes)
+  var vistas = {};
+  est.cuotas = est.cuotas.filter(function(c){
+    var key = c.clave + '|' + c.n + '|' + c.k;
+    if(vistas[key]){ vistas[key].mensual = Math.min(vistas[key].mensual, c.mensual); return false; }
+    vistas[key] = c; return true;
+  });
+
+  var intMovs = est.movs.filter(function(x){ return x.cat === 'banco' && /INTERES/.test(norm(x.desc)); });
+  if(!intMovs.length && est._intResumen){
+    est.movs.push({fecha:null, desc:'Intereses (del resumen)', clave:'INTERESES', monto:est._intResumen, cat:'banco'});
+  }
+  delete est._intResumen;
+
+  // si no hubo fecha de corte, usamos la última fecha de movimiento
+  if(!est.corte){
+    var conAnio = est.movs.concat(est.cuotas).map(function(x){ return x.fecha; }).filter(function(f){ return f && f.y; });
+    conAnio.sort(function(a, b){ return (a.y * 400 + a.m * 32 + a.d) - (b.y * 400 + b.m * 32 + b.d); });
+    if(conAnio.length) est.corte = conAnio[conAnio.length - 1];
+  }
+  if(!est.movs.length && !est.cuotas.length){
+    est.avisos.push('No encontramos movimientos en "' + nombre + '". Puede ser un PDF escaneado, una foto borrosa o un formato que todavía no reconocemos.');
+  }
+  return est;
+}
+
+/* =====================================================================
+   4. EXTRACCIÓN DE TEXTO: PDF (PDF.js), imagen (Tesseract), CSV
+   ===================================================================== */
+var PDFJS_V = '6.5.438';
+var pdfjsP = null;
+function cargaPdfjs(){
+  if(!pdfjsP){
+    pdfjsP = import('https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/legacy/build/pdf.min.mjs').then(function(lib){
+      lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_V + '/legacy/build/pdf.worker.min.mjs';
+      return lib;
+    });
+  }
+  return pdfjsP;
+}
+function textoDePdf(file, alPedirClave){
+  return Promise.all([cargaPdfjs(), file.arrayBuffer()]).then(function(r){
+    var lib = r[0];
+    var tarea = lib.getDocument({data:new Uint8Array(r[1]), isEvalSupported:false});
+    tarea.onPassword = function(update, razon){
+      alPedirClave(razon === lib.PasswordResponses.INCORRECT_PASSWORD).then(function(clave){
+        if(clave === null) tarea.destroy(); else update(clave);
+      });
+    };
+    return tarea.promise;
+  }).then(function(doc){
+    var paginas = [];
+    for(var p = 1; p <= doc.numPages; p++) paginas.push(p);
+    return paginas.reduce(function(prom, p){
+      return prom.then(function(acc){
+        return doc.getPage(p).then(function(pg){ return pg.getTextContent(); }).then(function(tc){
+          acc.push(lineasDeItems(tc.items)); return acc;
+        });
+      });
+    }, Promise.resolve([])).then(function(pags){ return pags.join('\n'); });
+  });
+}
+function lineasDeItems(items){
+  var ps = items.filter(function(it){ return it.str && it.str.trim(); }).map(function(it){
+    return {x:it.transform[4], y:it.transform[5], w:it.width || 0, s:it.str, h:Math.abs(it.transform[3]) || 8};
+  });
+  ps.sort(function(a, b){ return b.y - a.y || a.x - b.x; });
+  var filas = [];
+  ps.forEach(function(p){
+    var f = filas.length ? filas[filas.length - 1] : null;
+    if(f && Math.abs(f.y - p.y) <= Math.max(2, p.h * 0.4)) f.it.push(p);
+    else filas.push({y:p.y, it:[p]});
+  });
+  return filas.map(function(f){
+    f.it.sort(function(a, b){ return a.x - b.x; });
+    var out = '', fin = null;
+    f.it.forEach(function(p){
+      if(fin !== null && p.x - fin > 1) out += ' ';
+      out += p.s; fin = p.x + p.w;
+    });
+    return out;
+  }).join('\n');
+}
+
+var tessP = null;
+function textoDeImagen(file, progreso){
+  if(!tessP){
+    tessP = new Promise(function(ok, mal){
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';
+      s.onload = function(){ ok(window.Tesseract); };
+      s.onerror = function(){ tessP = null; mal(new Error('No se pudo cargar el lector de imágenes. Revisa tu conexión.')); };
+      document.head.appendChild(s);
+    });
+  }
+  return tessP.then(function(T){
+    return T.recognize(file, 'spa', {logger:function(m){ if(m.status === 'recognizing text' && progreso) progreso(m.progress); }});
+  }).then(function(r){ return r.data.text; });
+}
+function textoDeCsv(file){
+  return file.text().then(function(t){
+    return t.split(/\r?\n/).map(function(l){
+      var campos = [], cur = '', q = false;
+      for(var i = 0; i < l.length; i++){
+        var c = l[i];
+        if(c === '"'){ q = !q; continue; }
+        if(!q && (c === ',' || c === ';' || c === '\t')){ campos.push(cur.trim()); cur = ''; continue; }
+        cur += c;
+      }
+      campos.push(cur.trim());
+      return campos.map(function(c){ return /^-?\d+(\.\d+)?$/.test(c) ? (+c).toFixed(2) : c; }).join('  ');
+    }).join('\n');
+  });
+}
+
+/* =====================================================================
+   5. ANÁLISIS: de varios estados a acciones
+   ===================================================================== */
+var ESTADOS = [];          // estados leídos
+var CAT_MANUAL = {};       // clave de comercio -> categoría elegida por la clienta
+var AJUSTES = {};          // id de acción -> % o número elegido
+
+var RECORTE = { // % sugerido por categoría discrecional
+  delivery:  {pct:50, txt:'Pide a domicilio la mitad de las veces. Elige de antemano qué días sí.'},
+  restaurant:{pct:40, txt:'No se trata de dejar de salir: elige tus salidas favoritas y quita las que fueron por cansancio o por costumbre.'},
+  conven:    {pct:50, txt:'Son compras chicas que se suman sin que las veas. Lleva agua y un snack de casa.'},
+  ropa:      {pct:50, txt:'Antes de comprar, espera 48 horas. Lo que sigues queriendo después, cómpralo.'},
+  tiendas:   {pct:40, txt:'Borra tu tarjeta guardada de las apps de compras y deja las cosas 48 horas en el carrito.'},
+  entrete:   {pct:30, txt:'Mantén tus planes favoritos y busca una alternativa gratis o más barata para los demás.'},
+  belleza:   {pct:25, txt:'Espacia un poco más los servicios y compra productos solo cuando se te acaben.'},
+  viajes:    {pct:30, txt:'Los viajes se planean: crea un apartado mensual en vez de pagarlos con tarjeta.'}
+};
+
+function catDe(mv){ return CAT_MANUAL[mv.clave] || mv.cat; }
+function fechaNum(f){ return f ? (f.y || 0) * 12 + (f.m - 1) : 0; }
+
+function analiza(){
+  var E = ESTADOS.filter(function(e){ return e.movs.length || e.cuotas.length; });
+  var M = E.length;
+  if(!M) return null;
+
+  // ordenar estados por fecha de corte
+  E.sort(function(a, b){ return fechaNum(a.corte) - fechaNum(b.corte); });
+  var ultimo = E[M - 1];
+
+  // totales por categoría
+  var porCat = {}, freq = {}, totalGasto = 0;
+  ORDEN_CATS.forEach(function(c){ porCat[c] = 0; freq[c] = 0; });
+  E.forEach(function(e){
+    var vistos = {};
+    e.movs.forEach(function(mv){ var c = catDe(mv); porCat[c] += mv.monto; vistos[c] = 1; totalGasto += mv.monto; });
+    var sc = e.cuotas.reduce(function(s, c){ return s + c.mensual; }, 0);
+    if(sc > 0){ porCat.cuotas += sc; vistos.cuotas = 1; totalGasto += sc; }
+    Object.keys(vistos).forEach(function(c){ freq[c]++; });
+  });
+  var prom = {}; ORDEN_CATS.forEach(function(c){ prom[c] = porCat[c] / M; });
+  var gastoMes = totalGasto / M;
+
+  // suscripciones activas
+  var subs = {};
+  E.forEach(function(e, i){
+    e.movs.forEach(function(mv){
+      if(catDe(mv) !== 'subs') return;
+      var s = subs[mv.clave] || (subs[mv.clave] = {nom:mv.desc, montos:[], estados:{}});
+      s.montos.push(mv.monto); s.estados[i] = (s.estados[i] || 0) + 1;
+    });
+  });
+  var activas = Object.keys(subs).map(function(k){
+    var s = subs[k], ms = s.montos.slice().sort(function(a, b){ return a - b; });
+    var idx = Object.keys(s.estados).map(Number);
+    var enUltimos = idx.some(function(i){ return i >= M - 2; });
+    var dobles = idx.some(function(i){ return s.estados[i] > 1; });
+    return {nom:bonito(s.nom), mensual:ms[Math.floor(ms.length / 2)], meses:idx.length, activa:enUltimos || M === 1, dobles:dobles};
+  }).filter(function(s){ return s.activa; }).sort(function(a, b){ return b.mensual - a.mensual; });
+
+  // cuotas: unir entre meses y quedarnos con la versión más reciente
+  var cuotas = {};
+  E.forEach(function(e, i){
+    e.cuotas.forEach(function(c){
+      var key = c.clave + '|' + c.n + '|' + Math.round(c.mensual / 5);
+      var prev = cuotas[key];
+      if(!prev || i > prev.i || (i === prev.i && c.k > prev.k)) cuotas[key] = {nom:bonito(c.desc), k:c.k, n:c.n, mensual:c.mensual, i:i};
+    });
+  });
+  var cuotasVivas = Object.keys(cuotas).map(function(k){ return cuotas[k]; }).filter(function(c){
+    // si no aparece en el último estado, ya terminó (salvo que solo haya un estado)
+    return c.i === M - 1 && c.n - c.k > 0;
+  });
+
+  // acciones
+  var acciones = [];
+  var umbral = Math.max(gastoMes * 0.015, 1);
+  var minFreq = Math.max(1, Math.ceil(M / 2));
+
+  if(activas.length >= 2){
+    var nS = activas.length;
+    var porDefecto = nS >= 4 ? 3 : nS - 1;
+    var quedarse = AJUSTES.subs !== undefined ? Math.min(AJUSTES.subs, nS - 1) : porDefecto;
+    var baratas = activas.slice().sort(function(a, b){ return a.mensual - b.mensual; });
+    var ahorroS = baratas.slice(0, nS - quedarse).reduce(function(s, x){ return s + x.mensual; }, 0);
+    var totS = activas.reduce(function(s, x){ return s + x.mensual; }, 0);
+    acciones.push({
+      id:'subs', ahorro:ahorroS,
+      titulo:'Quédate con ' + quedarse + ' de tus ' + nS + ' suscripciones',
+      texto:'Hoy pagas ' + fmt(totS) + ' al mes en ' + nS + ' suscripciones. Elige las que de verdad usas y cancela las demás hoy mismo. Puedes rotarlas: un mes una, el siguiente otra.',
+      lista:activas.map(function(s){ return s.nom + ' · ' + fmt(s.mensual) + (s.dobles ? ' (se cobró dos veces en un mes, revisa)' : ''); }),
+      nota:'El ahorro cuenta las más baratas, así que es el mínimo: si cancelas las más caras, recuperas más.',
+      slider:{min:0, max:nS - 1, val:quedarse, et:function(v){ return 'Me quedo con ' + v; }}
+    });
+  }
+
+  Object.keys(RECORTE).forEach(function(c){
+    var p = prom[c];
+    if(p < umbral || freq[c] < minFreq) return;
+    var pct = AJUSTES[c] !== undefined ? AJUSTES[c] : RECORTE[c].pct;
+    var veces = E.reduce(function(s, e){ return s + e.movs.filter(function(mv){ return catDe(mv) === c; }).length; }, 0) / M;
+    acciones.push({
+      id:c, ahorro:p * pct / 100,
+      titulo:'Recorta ' + CATS[c].nom.toLowerCase() + ' un ' + pct + '%',
+      texto:RECORTE[c].txt,
+      hoy:'Hoy: ' + fmt(p) + ' al mes, ' + (Math.round(veces) <= 1 ? 'alrededor de una compra' : 'unas ' + Math.round(veces) + ' compras') + ' por mes. Con el recorte: ' + fmt(p * (1 - pct / 100)) + '.',
+      slider:{min:10, max:80, step:5, val:pct, et:function(v){ return v + '%'; }}
+    });
+  });
+
+  // comisiones evitables (no intereses)
+  var comis = 0, comisNom = {};
+  E.forEach(function(e){ e.movs.forEach(function(mv){
+    var d = norm(mv.desc);
+    if(catDe(mv) === 'banco' && !/INTERES|\bIVA\b|I\.V\.A/.test(d)){ comis += mv.monto; comisNom[bonito(mv.desc)] = 1; }
+  }); });
+  if(comis / M >= umbral * 0.5){
+    acciones.push({
+      id:'comisiones', ahorro:comis / M,
+      titulo:'Pide al banco que te quite comisiones',
+      texto:'Llama al banco y pide la bonificación o cancelación de estos cargos. Muchos bancos quitan la anualidad o los seguros no solicitados si lo pides.',
+      lista:Object.keys(comisNom).slice(0, 6),
+      hoy:'Hoy: ' + fmt(comis / M) + ' al mes en promedio.'
+    });
+  }
+
+  acciones.sort(function(a, b){ return b.ahorro - a.ahorro; });
+  acciones = acciones.filter(function(a){ return a.ahorro >= 1; });
+  var top = acciones.slice(0, 3), resto = acciones.slice(3);
+
+  // intereses
+  var intereses = E.reduce(function(s, e){ return s + e.movs.filter(function(mv){ return catDe(mv) === 'banco' && /INTERES/.test(norm(mv.desc)); }).reduce(function(a, b){ return a + b.monto; }, 0); }, 0) / M;
+
+  return {M:M, E:E, ultimo:ultimo, prom:prom, freq:freq, gastoMes:gastoMes, top:top, resto:resto,
+          cuotas:cuotasVivas, intereses:intereses, subs:activas};
+}
+
+function bonito(s){
+  s = String(s || '').replace(RX_CUOTA, '').replace(/\b\d+\s*(MSI|MESES( SIN INTERESES)?)\b/ig, '').replace(/\s+/g, ' ').trim();
+  s = s.length > 34 ? s.slice(0, 34) + '…' : s;
+  return s.toLowerCase().replace(/(^|\s)\S/g, function(c){ return c.toUpperCase(); });
+}
+
+/* =====================================================================
+   6. PINTAR RESULTADO
+   ===================================================================== */
+function pinta(){
+  var R = analiza();
+  if(!R){ return false; }
+  var ahorro = R.top.reduce(function(s, a){ return s + a.ahorro; }, 0);
+
+  // titular
+  var g = $('#gran'); g.innerHTML = '';
+  g.appendChild(el('div', 'k', 'Puedes recuperar mensualmente'));
+  var v = el('div', 'v'); v.textContent = fmt10(ahorro); v.appendChild(el('small', null, ' al mes'));
+  g.appendChild(v);
+  g.appendChild(el('div', 't', R.top.length
+    ? 'con solo ' + (R.top.length === 1 ? 'esta acción' : 'estas ' + R.top.length + ' acciones') + '.'
+    : 'No encontramos recortes claros en estos estados. Revisa abajo en qué se va tu tarjeta.'));
+  g.appendChild(el('div', 'base', 'Basado en ' + R.M + (R.M === 1 ? ' estado de cuenta' : ' estados de cuenta') +
+    ' · gasto promedio con la tarjeta: ' + fmt(R.gastoMes) + ' al mes' +
+    (R.gastoMes > 0 ? ' · eso es el ' + Math.round(ahorro / R.gastoMes * 100) + '% de lo que gastas' : '')));
+
+  var ac = $('#acciones'); ac.innerHTML = '';
+  R.top.forEach(function(a, i){ ac.appendChild(tarjetaAccion(a, i + 1)); });
+
+  // calendario de cuotas
+  pintaCalendario(R);
+
+  // resumen por tipo
+  var porTipo = {nec:0, com:0, dis:0};
+  ORDEN_CATS.forEach(function(c){ porTipo[CATS[c].tipo] += R.prom[c]; });
+  var r3 = $('#resumen3'); r3.innerHTML = '';
+  [['Necesario', porTipo.nec], ['Compromiso', porTipo.com], ['Elección', porTipo.dis]].forEach(function(x){
+    var d = el('div'); d.appendChild(el('div', 'k', x[0])); d.appendChild(el('div', 'v', fmt(x[1]))); r3.appendChild(d);
+  });
+
+  // ranking
+  var rk = $('#ranking'); rk.innerHTML = '';
+  var lista = ORDEN_CATS.filter(function(c){ return R.prom[c] > 0; }).sort(function(a, b){ return R.prom[b] - R.prom[a]; });
+  var tope = lista.length ? R.prom[lista[0]] : 1;
+  lista.forEach(function(c){
+    var r = el('div', 'r'), t = el('div', 'top'), n = el('div', 'nom', CATS[c].nom);
+    var tg = el('span', 'tag ' + CATS[c].tipo, CATS[c].tipo === 'nec' ? 'Necesario' : CATS[c].tipo === 'com' ? 'Compromiso' : 'Elección');
+    n.appendChild(tg); t.appendChild(n);
+    var val = el('div', 'val', fmt(R.prom[c])); val.appendChild(el('small', null, ' · ' + Math.round(R.prom[c] / R.gastoMes * 100) + '%'));
+    t.appendChild(val); r.appendChild(t);
+    var b = el('div', 'bar'), i = el('i'); i.style.width = (R.prom[c] / tope * 100) + '%'; i.style.background = CATS[c].color;
+    b.appendChild(i); r.appendChild(b); rk.appendChild(r);
+  });
+
+  // otras oportunidades
+  var ot = $('#otras'); ot.innerHTML = '';
+  if(R.resto.length){
+    ot.appendChild(el('h3', null, 'Si quieres ir más lejos'));
+    ot.appendChild(el('p', 'guia', 'No entran en el total de arriba. Son opcionales.'));
+    R.resto.forEach(function(a){ ot.appendChild(tarjetaAccion(a, '+')); });
+  }
+
+  // avisos
+  var av = $('#avisos'); av.innerHTML = '';
+  function aviso(html, cls){ var d = el('div', 'aviso' + (cls ? ' ' + cls : '')); d.innerHTML = html; av.appendChild(d); }
+  if(R.intereses > 0){
+    aviso('<b>Pagas en promedio ' + fmt(R.intereses) + ' al mes en intereses.</b> Eso no compra nada. No lo contamos en el ahorro porque bajarlo exige pagar más a la tarjeta, pero cada peso que recuperes con estas acciones y abones al saldo lo reduce.');
+  }
+  if(R.M < 3){
+    aviso('<b>Con ' + R.M + (R.M === 1 ? ' mes' : ' meses') + ' el patrón todavía no es confiable.</b> Un mes raro pesa mucho. Sube al menos 3 meses para un resultado más firme.', 'suave');
+  }
+  if(R.prom.otros > R.gastoMes * 0.25){
+    aviso('<b>Hay ' + fmt(R.prom.otros) + ' al mes que no supimos clasificar.</b> Revísalos abajo y asígnales categoría: el cálculo mejora.', 'suave');
+  }
+  ESTADOS.forEach(function(e){ e.avisos.forEach(function(t){ aviso(t, 'suave'); }); });
+  var meses = {};
+  R.E.forEach(function(e){ if(e.corte){ var k = e.corte.y + '-' + e.corte.m; if(meses[k]) aviso('<b>Dos archivos parecen ser del mismo mes</b> (' + MESES_L[e.corte.m - 1] + '). Si subiste el mismo estado dos veces, el promedio sale mal.', 'suave'); meses[k] = 1; } });
+
+  pintaRevision(R);
+  return true;
+}
+
+function tarjetaAccion(a, n){
+  var d = el('div', 'accion'), cab = el('div', 'cab'), izq = el('div');
+  izq.appendChild(el('div', 'n', String(n)));
+  izq.appendChild(el('h4', null, a.titulo));
+  cab.appendChild(izq);
+  var m = el('div', 'monto', '+' + fmt(a.ahorro)); m.appendChild(el('small', null, 'al mes'));
+  cab.appendChild(m); d.appendChild(cab);
+  d.appendChild(el('p', null, a.texto));
+  if(a.lista && a.lista.length){ var ul = el('ul'); a.lista.forEach(function(x){ ul.appendChild(el('li', null, x)); }); d.appendChild(ul); }
+  if(a.hoy) d.appendChild(el('div', 'hoy', a.hoy));
+  if(a.nota) d.appendChild(el('div', 'hoy', a.nota));
+  if(a.slider){
+    var aj = el('label', 'ajuste no-print'), r = el('input'), b = el('b', null, a.slider.et(a.slider.val));
+    aj.appendChild(el('span', null, 'Ajusta:'));
+    r.type = 'range'; r.min = a.slider.min; r.max = a.slider.max; r.step = a.slider.step || 1; r.value = a.slider.val;
+    r.setAttribute('aria-label', 'Ajustar ' + a.titulo);
+    r.addEventListener('input', function(){ b.textContent = a.slider.et(+r.value); });
+    r.addEventListener('change', function(){ AJUSTES[a.id] = +r.value; var y = window.scrollY; pinta(); window.scrollTo(0, y); });
+    aj.appendChild(r); aj.appendChild(b); d.appendChild(aj);
+  }
+  return d;
+}
+
+function pintaCalendario(R){
+  var c = $('#calendario'); c.innerHTML = '';
+  if(!R.cuotas.length){
+    c.appendChild(el('div', 'vacio', 'No encontramos compras a meses activas en el último estado de cuenta.'));
+    return;
+  }
+  var base = R.ultimo.corte || {m:new Date().getMonth() + 1, y:new Date().getFullYear()};
+  var by = base.y || new Date().getFullYear();
+  var grupos = {};
+  R.cuotas.forEach(function(q){
+    var falta = q.n - q.k;             // pagos que quedan después del último corte
+    var libre = falta + 1;             // primer mes sin esa cuota
+    (grupos[libre] = grupos[libre] || []).push(q);
+  });
+  var acum = 0;
+  Object.keys(grupos).map(Number).sort(function(a, b){ return a - b; }).forEach(function(off){
+    var idx = base.m - 1 + off, mes = MESES_L[idx % 12], anio = by + Math.floor(idx / 12);
+    var lib = grupos[off].reduce(function(s, q){ return s + q.mensual; }, 0);
+    acum += lib;
+    var row = el('div', 'm');
+    row.appendChild(el('div', 'mes', 'Desde ' + mes + ' ' + anio));
+    row.appendChild(el('div', 'que', 'Termina: ' + grupos[off].map(function(q){ return q.nom + ' (' + q.n + ' meses)'; }).join(', ')));
+    var l = el('div', 'lib', '+' + fmt(lib)); l.appendChild(el('small', null, 'acumulado ' + fmt(acum) + '/mes'));
+    row.appendChild(l); c.appendChild(row);
+  });
+}
+
+function pintaRevision(R){
+  var rv = $('#revision'); rv.innerHTML = '';
+  var abiertas = {};
+  document.querySelectorAll('details.rev[open]').forEach(function(d){ abiertas[d.dataset.c] = 1; });
+  var grupos = {};
+  R.E.forEach(function(e){ e.movs.forEach(function(mv){ (grupos[catDe(mv)] = grupos[catDe(mv)] || []).push(mv); }); });
+  ORDEN_CATS.filter(function(c){ return grupos[c]; }).sort(function(a, b){ return R.prom[b] - R.prom[a]; }).forEach(function(c){
+    var d = el('details', 'rev'); d.dataset.c = c; if(abiertas[c]) d.open = true;
+    var s = el('summary'); s.appendChild(el('span', null, CATS[c].nom)); s.appendChild(el('span', 's', grupos[c].length + ' · ' + fmt(R.prom[c]) + '/mes'));
+    d.appendChild(s);
+    var pintado = false;
+    d.addEventListener('toggle', function(){
+      if(!d.open || pintado) return; pintado = true;
+      grupos[c].sort(function(a, b){ return b.monto - a.monto; }).forEach(function(mv){
+        var t = el('div', 'tx');
+        var izq = el('div'); izq.appendChild(el('div', 'd', mv.desc));
+        izq.appendChild(el('div', 'f', mv.fecha ? mv.fecha.d + ' ' + MESES_C[mv.fecha.m - 1] + (mv.fecha.y ? ' ' + mv.fecha.y : '') : ''));
+        t.appendChild(izq); t.appendChild(el('div', 'a', fmt(mv.monto)));
+        var sel = el('select'); sel.setAttribute('aria-label', 'Categoría de ' + mv.desc);
+        ORDEN_CATS.filter(function(k){ return k !== 'cuotas'; }).forEach(function(k){ var o = el('option', null, CATS[k].nom); o.value = k; sel.appendChild(o); });
+        sel.value = catDe(mv);
+        sel.addEventListener('change', function(){ CAT_MANUAL[mv.clave] = sel.value; var y = window.scrollY; pinta(); window.scrollTo(0, y); });
+        t.appendChild(sel); d.appendChild(t);
+      });
+    });
+    rv.appendChild(d);
+    if(d.open){ d.open = false; d.open = true; }
+  });
+  if(R.cuotas.length){
+    var d2 = el('details', 'rev'), s2 = el('summary');
+    s2.appendChild(el('span', null, 'Compras a meses encontradas')); s2.appendChild(el('span', 's', String(R.cuotas.length)));
+    d2.appendChild(s2);
+    R.cuotas.forEach(function(q){
+      var t = el('div', 'tx'); var izq = el('div'); izq.appendChild(el('div', 'd', q.nom)); izq.appendChild(el('div', 'f', 'Pago ' + q.k + ' de ' + q.n));
+      t.appendChild(izq); t.appendChild(el('div', 'a', fmt(q.mensual) + '/mes')); d2.appendChild(t);
+    });
+    rv.appendChild(d2);
+  }
+  var es = $('#estadosLeidos'); es.innerHTML = '';
+  R.E.forEach(function(e){
+    var d = el('div');
+    d.appendChild(el('span', null, e.corte ? 'Corte ' + e.corte.d + ' ' + MESES_C[e.corte.m - 1] + ' ' + (e.corte.y || '') : e.nombre));
+    d.appendChild(el('span', null, e.movs.length + ' compras · ' + e.cuotas.length + ' a meses'));
+    es.appendChild(d);
+  });
+}
+
+/* =====================================================================
+   7. CARGA DE ARCHIVOS
+   ===================================================================== */
+var ARCHIVOS = [];
+var MAX = 6;
+var inp = $('#archivo'), drop = $('#drop');
+
+$('#bElegir').addEventListener('click', function(){ inp.click(); });
+inp.addEventListener('change', function(){ agrega(inp.files); inp.value = ''; });
+drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', function(){ drop.classList.remove('over'); });
+drop.addEventListener('drop', function(e){ e.preventDefault(); drop.classList.remove('over'); agrega(e.dataTransfer.files); });
+
+function tipoDe(f){
+  if(f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) return 'pdf';
+  if(/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name)) return 'img';
+  if(/\.(csv|txt)$/i.test(f.name) || /text\//.test(f.type)) return 'csv';
+  return null;
+}
+function agrega(lista){
+  Array.prototype.forEach.call(lista, function(f){
+    if(ARCHIVOS.length >= MAX){ msg('Máximo ' + MAX + ' estados de cuenta.'); return; }
+    var t = tipoDe(f);
+    ARCHIVOS.push({f:f, tipo:t, st:t ? 'Listo para leer' : 'Formato no admitido', cls:t ? '' : 'mal'});
+  });
+  pintaArchivos();
+}
+function pintaArchivos(){
+  var ul = $('#listaArchivos'); ul.innerHTML = '';
+  ARCHIVOS.forEach(function(a, i){
+    var li = el('li'), izq = el('div');
+    izq.appendChild(el('div', 'nom', a.f.name)); izq.appendChild(el('div', 'st ' + a.cls, a.st));
+    var x = el('button', 'x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Quitar ' + a.f.name);
+    x.addEventListener('click', function(){ ARCHIVOS.splice(i, 1); pintaArchivos(); });
+    li.appendChild(izq); li.appendChild(x); ul.appendChild(li);
+  });
+  $('#bAnalizar').disabled = !ARCHIVOS.some(function(a){ return a.tipo; });
+}
+function msg(t){ $('#msgCarga').textContent = t; }
+function prog(p){ var b = $('#prog'); b.hidden = p === null; if(p !== null) b.firstChild.style.width = Math.round(p * 100) + '%'; }
+
+function pideClave(nombre, incorrecta){
+  var m = $('#modalClave'), i = $('#mcInput'), f = $('#formClave'), sk = $('#mcSaltar');
+  $('#mcTxt').textContent = (incorrecta ? 'Esa contraseña no funcionó. ' : '') + '"' + nombre +
+    '" está protegido. Escribe la contraseña que te dio tu banco (suele estar en el correo con el que llegó el estado). Se usa solo para abrirlo y no se guarda.';
+  i.value = ''; m.hidden = false; i.focus();
+  return new Promise(function(ok){
+    function fin(v){ m.hidden = true; f.onsubmit = null; sk.onclick = null; ok(v); }
+    f.onsubmit = function(e){ e.preventDefault(); fin(i.value ? i.value : null); };
+    sk.onclick = function(){ fin(null); };
+  });
+}
+
+$('#bAnalizar').addEventListener('click', function(){
+  SIM = $('#moneda').value;
+  ESTADOS = []; CAT_MANUAL = {}; AJUSTES = {};
+  var validos = ARCHIVOS.filter(function(a){ return a.tipo; });
+  var boton = this; boton.disabled = true;
+  prog(0);
+  validos.reduce(function(p, a, i){
+    return p.then(function(){
+      a.st = 'Leyendo…'; a.cls = ''; pintaArchivos();
+      msg(a.tipo === 'img' ? 'Leyendo la imagen. En el teléfono puede tardar hasta un minuto por foto.' : 'Leyendo ' + a.f.name + '…');
+      var lectura = a.tipo === 'pdf' ? textoDePdf(a.f, function(inc){ return pideClave(a.f.name, inc); })
+                  : a.tipo === 'img' ? textoDeImagen(a.f, function(x){ prog((i + x) / validos.length); })
+                  : textoDeCsv(a.f);
+      return lectura.then(function(txt){
+        var est = analizaTexto(txt, a.f.name);
+        if(!est.movs.length && !est.cuotas.length && a.tipo === 'pdf' && txt.replace(/\s/g, '').length < 50){
+          est.avisos = ['"' + a.f.name + '" parece un PDF escaneado (es una imagen, no texto). Descarga el estado original desde la banca en línea, o sube una captura de pantalla.'];
+        }
+        ESTADOS.push(est);
+        a.st = est.movs.length || est.cuotas.length ? 'Leído · ' + est.movs.length + ' compras, ' + est.cuotas.length + ' a meses' : 'No encontramos movimientos';
+        a.cls = est.movs.length || est.cuotas.length ? 'ok' : 'mal';
+      }, function(err){
+        a.st = (err && /password|contrase/i.test(err.name + err.message)) ? 'Sin contraseña no se puede abrir' : 'No se pudo leer: ' + (err && err.message ? err.message : 'error');
+        a.cls = 'mal';
+      }).then(function(){ prog((i + 1) / validos.length); pintaArchivos(); });
+    });
+  }, Promise.resolve()).then(function(){
+    prog(null); boton.disabled = false;
+    if(pinta()){ msg(''); muestraResultado(); }
+    else msg('No pudimos leer movimientos en ningún archivo. Prueba con el PDF que descargas de tu banca en línea.');
+  });
+});
+
+function muestraResultado(){
+  $('#pantallaCarga').hidden = true; $('#pantallaResultado').hidden = false; window.scrollTo(0, 0);
+}
+$('#bOtra').addEventListener('click', function(){
+  ESTADOS = []; ARCHIVOS = []; CAT_MANUAL = {}; AJUSTES = {};
+  pintaArchivos(); msg('');
+  $('#pantallaResultado').hidden = true; $('#pantallaCarga').hidden = false; window.scrollTo(0, 0);
+});
+$('#bImprimir').addEventListener('click', function(){
+  document.querySelectorAll('details.rev').forEach(function(d){ d.open = false; });
+  window.print();
+});
+
+/* =====================================================================
+   8. EJEMPLO (pasa por el mismo lector que un estado real)
+   ===================================================================== */
+function ejemplo(){
+  var hoy = new Date(), estados = [];
+  for(var k = 5; k >= 0; k--){
+    var d = new Date(hoy.getFullYear(), hoy.getMonth() - k - 1, 15);
+    var mm = String(d.getMonth() + 1).padStart(2, '0'), yy = d.getFullYear(), i = 5 - k;
+    var f = function(dia){ return String(dia).padStart(2, '0') + '/' + mm + '/' + yy; };
+    var L = ['BANCO EJEMPLO · ESTADO DE CUENTA', 'Fecha de corte: ' + f(15), 'DETALLE DE MOVIMIENTOS',
+      f(1) + ' NETFLIX.COM 299.00', f(2) + ' SPOTIFY 129.00', f(3) + ' DISNEY PLUS 219.00', f(4) + ' HBO MAX 149.00',
+      f(5) + ' AMAZON PRIME 99.00', f(5) + ' SMART FIT 499.00',
+      f(2) + ' UBER EATS 287.50', f(6) + ' RAPPI 345.00', f(9) + ' UBER EATS 410.00', f(13) + ' DIDI FOOD 260.00', f(20) + ' RAPPI 390.00',
+      f(4) + ' STARBUCKS 118.00', f(11) + ' STARBUCKS 96.00', f(8) + ' TAQUERIA EL PASTOR 640.00', f(17) + ' RESTAURANTE LA PARRILLA 1,380.00', f(24) + ' VIPS 720.00',
+      f(3) + ' OXXO 86.00', f(10) + ' OXXO 142.00', f(18) + ' 7 ELEVEN 64.00', f(25) + ' OXXO 118.00',
+      f(7) + ' WALMART SUPERCENTER 2,350.00', f(14) + ' SORIANA 1,870.00', f(21) + ' WALMART SUPERCENTER 2,140.00',
+      f(12) + ' CFE SUMINISTRADOR 680.00', f(12) + ' TELMEX 549.00', f(15) + ' TELCEL 399.00',
+      f(5) + ' COLEGIO AMERICANO COLEGIATURA 4,800.00', f(9) + ' FARMACIA GUADALAJARA 435.00',
+      f(6) + ' PEMEX GASOLINERA 900.00', f(19) + ' PEMEX GASOLINERA 850.00',
+      (i % 2 ? f(16) + ' ZARA 1,290.00' : f(16) + ' SHEIN 860.00'), (i % 3 === 0 ? f(22) + ' LIVERPOOL 1,560.00' : f(22) + ' AMAZON MX 640.00'),
+      f(26) + ' CINEPOLIS 420.00',
+      f(27) + ' COMISION ANUALIDAD 0.00', f(28) + ' INTERESES ORDINARIOS 1,245.00', f(28) + ' IVA INTERESES 199.20',
+      f(10) + ' SU PAGO GRACIAS 9,500.00 -',
+      'COMPRAS A MESES SIN INTERESES',
+      '10/03/' + (yy - (d.getMonth() < 3 ? 1 : 0)) + ' LIVERPOOL 12 MSI ' + (i + 4) + ' DE 12 14,400.00 1,200.00',
+      '02/05/' + yy + ' COPPEL ' + (i + 2) + ' DE 9 5,850.00 650.00',
+      '20/06/' + yy + ' AMAZON MX ' + (i + 1) + ' DE 18 10,800.00 600.00',
+      '15/01/' + yy + ' SAMSUNG CELULAR ' + (i + 6) + ' DE 12 9,600.00 800.00'
+    ];
+    if(i === 2) L.push(f(14) + ' COMISION POR PAGO TARDIO 350.00');
+    estados.push({txt:L.join('\n'), nom:'Ejemplo ' + MESES_L[d.getMonth()]});
+  }
+  return estados;
+}
+$('#bEjemplo').addEventListener('click', function(){
+  SIM = $('#moneda').value;
+  ESTADOS = ejemplo().map(function(x){ return analizaTexto(x.txt, x.nom); });
+  CAT_MANUAL = {}; AJUSTES = {};
+  if(pinta()) muestraResultado();
+});
+
+// exponer para pruebas
+window.__medidor = {analizaTexto:analizaTexto, categoriza:categoriza, analiza:function(){ return analiza(); }, lineasDeItems:lineasDeItems,
+  set:function(e){ ESTADOS = e; }, estados:function(){ return ESTADOS; }};
+})();
+</script>
+</body>
+</html>

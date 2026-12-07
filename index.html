@@ -297,8 +297,9 @@ table.lista td.num{text-align:right;font-variant-numeric:tabular-nums;white-spac
 
   <!-- ============ 2. CLASIFICAR ============ -->
   <section id="pCat" hidden>
-    <h2>Dime qué es cada gasto</h2>
-    <p class="guia">Estos son los lugares donde usaste tu tarjeta, cada uno una sola vez, del que más dinero se llevó al que menos. Elige qué tipo de gasto es y si para ti es <b>obligatorio</b> u <b>opcional</b>. Ya llenamos lo que reconocimos: revísalo.</p>
+    <h2>Identifiquemos tus gastos: qué es, y si es opcional u obligatorio</h2>
+    <p class="guia" id="catIntro">Ya adelanté tarea por ti: clasifiqué el <b id="pctAuto"></b> de tus gastos. En las pestañas <b>Sin clasificar</b> y <b>Para revisar</b> puedes ver los que están pendientes.</p>
+    <p class="guia">También puedes revisar los que yo clasifiqué, en <b>Ya clasificados</b>, para corroborar que marqué correctamente los opcionales y los obligatorios.</p>
     <p class="nota">¿No recuerdas qué es un comercio? Sigue adelante. Uno solo no cambia el resultado del ejercicio.</p>
     <div class="avance">
       <div class="t"><span id="avTxt"></span><span id="avPct"></span></div>
@@ -307,6 +308,7 @@ table.lista td.num{text-align:right;font-variant-numeric:tabular-nums;white-spac
         <button type="button" data-f="todos" class="on">Todos</button>
         <button type="button" data-f="pend">Sin clasificar</button>
         <button type="button" data-f="alerta">Para revisar</button>
+        <button type="button" data-f="hechos">Ya clasificados</button>
       </div>
     </div>
     <div id="listaCom"></div>
@@ -775,6 +777,11 @@ var COMS = [];
 
 function abreClasificar(){
   COMS = comercios();
+  var totC = suma(COMS.map(function(c){ return c.total; }));
+  var autoC = suma(COMS.filter(function(c){ return c.movs[0].mv.cat !== 'otros'; }).map(function(c){ return c.total; }));
+  var pa = totC ? Math.round(autoC / totC * 100) : 0;
+  $('#pctAuto').textContent = pa + '%';
+  $('#catIntro').hidden = pa === 0;
   VISIBLES = 40; FILTRO = 'todos';
   document.querySelectorAll('.filtro button').forEach(function(b){ b.classList.toggle('on', b.dataset.f === 'todos'); });
   muestra('pCat');
@@ -810,9 +817,9 @@ function pintaComercios(){
   var cont = $('#listaCom'); cont.innerHTML = '';
   var lista = COMS.filter(function(c){
     var m = META[c.clave];
-    return FILTRO === 'todos' || (FILTRO === 'pend' && m.cat === 'otros') || (FILTRO === 'alerta' && m.alerta);
+    return FILTRO === 'todos' || (FILTRO === 'pend' && m.cat === 'otros') || (FILTRO === 'alerta' && m.alerta) || (FILTRO === 'hechos' && m.cat !== 'otros');
   });
-  if(!lista.length) cont.appendChild(el('p', 'guia', FILTRO === 'pend' ? 'No queda nada sin clasificar.' : 'No hay comercios para revisar.'));
+  if(!lista.length) cont.appendChild(el('p', 'guia', FILTRO === 'pend' ? 'No queda nada sin clasificar.' : FILTRO === 'hechos' ? 'Todavía no hay comercios clasificados.' : 'No hay comercios para revisar.'));
   lista.slice(0, VISIBLES).forEach(function(c){ cont.appendChild(filaComercio(c)); });
   var mas = $('#masCom'); mas.innerHTML = '';
   if(lista.length > VISIBLES){

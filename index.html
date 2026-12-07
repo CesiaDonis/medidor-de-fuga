@@ -80,6 +80,10 @@ select,input[type=text],input[type=number],input[type=password]{font:inherit;fon
 .filtro button.on{background:var(--petroleo);color:var(--crema);border-color:var(--petroleo)}
 .com{background:var(--panel);border:1px solid var(--linea);padding:13px 14px;margin-top:8px}
 .com.pend{border-left:4px solid var(--nar-lt)}
+.com .top{flex-wrap:wrap}
+.tag{flex-basis:100%;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--nar)}
+.tag.rev{color:var(--ambar)}
+.filtro button{flex:1;font-size:14px;padding:10px 12px}
 .com .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .com .nm{font-weight:700;color:var(--petroleo);overflow-wrap:anywhere}
 .com .tot{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -298,17 +302,15 @@ table.lista td.num{text-align:right;font-variant-numeric:tabular-nums;white-spac
   <!-- ============ 2. CLASIFICAR ============ -->
   <section id="pCat" hidden>
     <h2>Identifiquemos tus gastos: qué es, y si es opcional u obligatorio</h2>
-    <p class="guia" id="catIntro">Ya adelanté tarea por ti: clasifiqué el <b id="pctAuto"></b> de tus gastos. En las pestañas <b>Sin clasificar</b> y <b>Para revisar</b> puedes ver los que están pendientes.</p>
-    <p class="guia">También puedes revisar los que yo clasifiqué, en <b>Ya clasificados</b>, para corroborar que marqué correctamente los opcionales y los obligatorios.</p>
+    <p class="guia" id="catIntro">Ya adelanté tarea por ti: clasifiqué el <b id="pctAuto"></b> de tus gastos. En <b>Para clasificar</b> están los que faltan y los que conviene que revises (marcados con ⚑).</p>
+    <p class="guia">En <b>Clasificados</b> puedes revisar los que yo hice, para corroborar que marqué correctamente los opcionales y los obligatorios.</p>
     <p class="nota">¿No recuerdas qué es un comercio? Sigue adelante. Uno solo no cambia el resultado del ejercicio.</p>
     <div class="avance">
       <div class="t"><span id="avTxt"></span><span id="avPct"></span></div>
       <div class="b"><i id="avBar"></i></div>
       <div class="filtro" role="group" aria-label="Filtrar comercios">
-        <button type="button" data-f="todos" class="on">Todos</button>
-        <button type="button" data-f="pend">Sin clasificar</button>
-        <button type="button" data-f="alerta">Para revisar</button>
-        <button type="button" data-f="hechos">Ya clasificados</button>
+        <button type="button" data-f="pend" class="on">Para clasificar</button>
+        <button type="button" data-f="hechos">Clasificados</button>
       </div>
     </div>
     <div id="listaCom"></div>
@@ -722,7 +724,7 @@ var CUSTOM = {};      // categorías creadas por la clienta
 var nCustom = 0;
 var SUBS_OFF = {};    // suscripciones que está dispuesta a eliminar
 var PCT = {};         // % de recorte por categoría
-var FILTRO = 'todos', VISIBLES = 40;
+var FILTRO = 'pend', VISIBLES = 40;
 var SUGERIDO = {hormiga:50, restaurant:30, delivery:50, conven:50, entrete:30, juegos:50, viajes:30, tiendas:40, ropa:50, electronica:50, belleza:30};
 var RAMPA = ['#F6DCC7','#EDBE9C','#DD9560','#C06B30','#A5451C','#7E3313'];
 
@@ -782,8 +784,8 @@ function abreClasificar(){
   var pa = totC ? Math.round(autoC / totC * 100) : 0;
   $('#pctAuto').textContent = pa + '%';
   $('#catIntro').hidden = pa === 0;
-  VISIBLES = 40; FILTRO = 'todos';
-  document.querySelectorAll('.filtro button').forEach(function(b){ b.classList.toggle('on', b.dataset.f === 'todos'); });
+  VISIBLES = 40; FILTRO = porClasificar().length ? 'pend' : 'hechos';
+  document.querySelectorAll('.filtro button').forEach(function(b){ b.classList.toggle('on', b.dataset.f === FILTRO); });
   muestra('pCat');
   pintaComercios();
 }
@@ -813,13 +815,18 @@ function opcionesCategoria(sel, actual){
   var o2 = el('option', null, '＋ Agregar otra categoría…'); o2.value = '__nueva'; sel.appendChild(o2);
   sel.value = actual;
 }
+function falta(m){ return m.cat === 'otros' || (!!m.alerta && !m.toc); }
+function porClasificar(){ return COMS.filter(function(c){ return falta(META[c.clave]); }); }
 function pintaComercios(){
+  var nP = porClasificar().length;
+  document.querySelector('.filtro [data-f=pend]').textContent = 'Para clasificar (' + nP + ')';
+  document.querySelector('.filtro [data-f=hechos]').textContent = 'Clasificados (' + (COMS.length - nP) + ')';
   var cont = $('#listaCom'); cont.innerHTML = '';
   var lista = COMS.filter(function(c){
     var m = META[c.clave];
-    return FILTRO === 'todos' || (FILTRO === 'pend' && m.cat === 'otros') || (FILTRO === 'alerta' && m.alerta) || (FILTRO === 'hechos' && m.cat !== 'otros');
+    return (FILTRO === 'pend') === falta(m);
   });
-  if(!lista.length) cont.appendChild(el('p', 'guia', FILTRO === 'pend' ? 'No queda nada sin clasificar.' : FILTRO === 'hechos' ? 'Todavía no hay comercios clasificados.' : 'No hay comercios para revisar.'));
+  if(!lista.length) cont.appendChild(el('p', 'guia', FILTRO === 'pend' ? 'No queda nada por clasificar. Puedes hacer tu análisis.' : 'Todavía no hay comercios clasificados.'));
   lista.slice(0, VISIBLES).forEach(function(c){ cont.appendChild(filaComercio(c)); });
   var mas = $('#masCom'); mas.innerHTML = '';
   if(lista.length > VISIBLES){
@@ -844,8 +851,8 @@ function filaComercio(c){
   bOb.type = bOp.type = 'button';
   seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Obligatorio u opcional');
   function pintaSeg(){ bOb.classList.toggle('on', m.ob); bOp.classList.toggle('on', !m.ob); bOb.setAttribute('aria-pressed', m.ob); bOp.setAttribute('aria-pressed', !m.ob); }
-  bOb.addEventListener('click', function(){ m.ob = true; pintaSeg(); });
-  bOp.addEventListener('click', function(){ m.ob = false; pintaSeg(); });
+  bOb.addEventListener('click', function(){ m.ob = true; m.toc = true; pintaSeg(); });
+  bOp.addEventListener('click', function(){ m.ob = false; m.toc = true; pintaSeg(); });
   seg.appendChild(bOb); seg.appendChild(bOp); pintaSeg();
   sel.addEventListener('change', function(){
     if(sel.value === '__nueva'){
@@ -856,10 +863,12 @@ function filaComercio(c){
       });
       return;
     }
-    m.cat = sel.value; m.ob = obPorDefecto(m.cat); pintaSeg();
+    m.cat = sel.value; m.ob = obPorDefecto(m.cat); m.toc = true; pintaSeg();
     d.classList.toggle('pend', m.cat === 'otros'); avance();
   });
   ctl.appendChild(sel); ctl.appendChild(seg); d.appendChild(ctl);
+  if(m.cat === 'otros') top.insertBefore(el('span', 'tag', 'Sin clasificar'), top.firstChild);
+  else if(m.alerta && !m.toc) top.insertBefore(el('span', 'tag rev', '⚑ Revisar'), top.firstChild);
   if(m.alerta) d.appendChild(el('div', 'alerta', '⚑ ' + m.alerta));
   return d;
 }

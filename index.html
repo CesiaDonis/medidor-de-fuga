@@ -1356,13 +1356,13 @@ function pintaAhorro(R){
   t.appendChild(pasos);
 
   // suscripciones
-  var subs = comercios().filter(function(c){ return META[c.clave].cat === 'subs'; }).map(function(c){
+  var subs = comercios().filter(function(c){ return META[c.clave].cat === 'subs' && !META[c.clave].ob; }).map(function(c){
     var recientes = Object.keys(c.meses).map(Number).some(function(i){ return i >= M - 2; }) || M === 1;
     return {clave:c.clave, nom:c.nombre, mensual:mediana(c.movs.map(function(x){ return x.mv.monto; })), activa:recientes};
   }).filter(function(s){ return s.activa; }).sort(function(a, b){ return b.mensual - a.mensual; });
   AH.subs = subs;
   var sS = seccionA(t, 'subs', 'Suscripciones', 'Marca las que estás dispuesta a cancelar. Puedes rotarlas: un mes una plataforma, el siguiente otra.');
-  if(!subs.length) sS.appendChild(el('p', 'guia', 'No encontramos suscripciones activas.'));
+  if(!subs.length) sS.appendChild(el('p', 'guia', 'No encontramos suscripciones opcionales.'));
   subs.forEach(function(s){
     var l = el('label', 'sub-l' + (SUBS_OFF[s.clave] ? ' off' : '')), cb = el('input');
     cb.type = 'checkbox'; cb.checked = !!SUBS_OFF[s.clave];
@@ -1418,6 +1418,11 @@ function pintaAhorro(R){
 
   if(R.sinClas / M > 0){
     t.appendChild(el('p', 'nota', 'Tienes ' + fmt(R.sinClas / M) + ' al mes sin clasificar. Si lo clasificas, puede aparecer aquí.'));
+  }
+  AH.vacio = !subs.length && !AH.cats.length;
+  if(AH.vacio){
+    pasos.className = 'aviso suave';
+    pasos.innerHTML = '<b>No encontramos gastos opcionales para ajustar en estos estados.</b> Si alguno sí es opcional, vuelve a clasificar y márcalo como opcional.';
   }
   actualizaAhorro();
 }
@@ -1482,7 +1487,7 @@ function actualizaAhorro(){
   var g = $('#gran'); g.innerHTML = '';
   g.appendChild(el('div', 'k', 'Puedes recuperar mensualmente'));
   var v = el('div', 'v', fmt10(mes)); v.appendChild(el('small', null, ' al mes')); g.appendChild(v);
-  g.appendChild(el('div', 't', nDec ? 'con ' + (nDec === 1 ? 'esta decisión' : 'estas ' + nDec + ' decisiones') + '.' : 'Todavía no eliges ninguna acción. Marca abajo las suscripciones que cancelarías y mueve las barritas de lo que estás dispuesta a bajar.'));
+  g.appendChild(el('div', 't', nDec ? 'con ' + (nDec === 1 ? 'esta decisión' : 'estas ' + nDec + ' decisiones') + '.' : AH.vacio ? 'No encontramos gastos opcionales para ajustar en estos estados.' : 'Todavía no eliges ninguna acción. Marca abajo las suscripciones que cancelarías y mueve las barritas de lo que estás dispuesta a bajar.'));
   // proyección
   var pj = $('#proy'); pj.innerHTML = ''; var libAcum = 0, totalLib = 0, seis = 0;
   for(var i = 1; i <= 6; i++){

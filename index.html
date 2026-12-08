@@ -275,17 +275,11 @@ table.lista td.num{text-align:right;font-variant-numeric:tabular-nums;white-spac
       <li>Si tienes varias tarjetas, haz un análisis por cada una: muchas veces cada tarjeta se usa para cosas distintas.</li>
       <li>Funciona mejor con el PDF que descargas de tu banca en línea.</li>
     </ul>
-    <div class="drop" id="drop">
-      <b>Toca para elegir tus archivos</b>
-      <span class="p">PDF del banco (lo mejor) · foto o captura · CSV</span>
-      <input type="file" id="archivo" multiple accept="application/pdf,image/*,.csv,.txt,text/csv,text/plain" hidden>
-      <button class="btn" type="button" id="bElegir">Elegir archivos</button>
-    </div>
-    <ul class="archivos" id="listaArchivos"></ul>
     <div class="opciones">
-      <label>Moneda&nbsp;
+      <label>Moneda de tu tarjeta&nbsp;
         <select id="moneda">
-          <option value="$">$ (pesos / dólares)</option>
+          <option value="$">$ (pesos)</option>
+          <option value="$">$ (dólares)</option>
           <option value="Q">Q (quetzales)</option>
           <option value="L">L (lempiras)</option>
           <option value="₡">₡ (colones)</option>
@@ -293,6 +287,13 @@ table.lista td.num{text-align:right;font-variant-numeric:tabular-nums;white-spac
         </select>
       </label>
     </div>
+    <div class="drop" id="drop">
+      <b>Toca para elegir tus archivos</b>
+      <span class="p">PDF del banco (lo mejor) · foto o captura · CSV</span>
+      <input type="file" id="archivo" multiple accept="application/pdf,image/*,.csv,.txt,text/csv,text/plain" hidden>
+      <button class="btn" type="button" id="bElegir">Elegir archivos</button>
+    </div>
+    <ul class="archivos" id="listaArchivos"></ul>
     <div class="fila-btn">
       <button class="btn" type="button" id="bLeer" disabled>Leer mis estados</button>
       <button class="btn sec" type="button" id="bEjemplo">Ver un ejemplo</button>
@@ -339,7 +340,6 @@ table.lista td.num{text-align:right;font-variant-numeric:tabular-nums;white-spac
     <p class="nota-legal">Este análisis es educativo y se basa solo en lo que aparece en los estados de cuenta que subiste. No es asesoría financiera personalizada.</p>
   </section>
 
-  <div class="pie"><span>Medidor de Fuga · 3 Hilos</span><span>Cesia Donis</span></div>
 </main>
 
 <div class="pie-fijo" id="pieCat" hidden>

@@ -40,6 +40,7 @@ main{padding:22px 0 110px}
 h2{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.15;color:var(--petroleo)}
 h3{font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--nar);margin:32px 0 6px}
 .guia{font-size:14.5px;color:rgba(29,50,67,.82);margin-top:6px}
+.subtit{font-family:var(--serif);font-size:19px;color:var(--nar);margin-top:2px}
 .lista-guia{padding-left:20px}
 .lista-guia li{margin-top:4px}
 .nota{font-size:13px;color:rgba(29,50,67,.82);margin-top:8px}
@@ -308,15 +309,16 @@ table.lista td.num{text-align:right;font-variant-numeric:tabular-nums;white-spac
 
   <!-- ============ 2. CLASIFICAR ============ -->
   <section id="pCat" hidden>
-    <h2>Identifiquemos tus gastos: qué es, y si es opcional u obligatorio</h2>
-    <p class="guia" id="catIntro">Ya adelanté tarea por ti: clasifiqué el <b id="pctAuto"></b> de tus gastos. En <b>Para clasificar</b> están los que faltan y los que conviene que revises (marcados con ⚑).</p>
-    <p class="guia">En <b>Clasificados</b> puedes revisar los que yo hice, para corroborar que marqué correctamente los opcionales y los obligatorios.</p>
-    <p class="nota">¿No recuerdas qué es un comercio? Sigue adelante. Uno solo no cambia el resultado del ejercicio.</p>
+    <h2>Clasificación de gastos</h2>
+    <p class="subtit">¿Qué son? ¿Son opcionales u obligatorios?</p>
+    <p class="guia" id="catIntro">Ya clasifiqué el <span id="pctAuto"></span> de los gastos por ti (en la <b>pestaña Clasificados</b>). Puedes revisarlos para corroborar que marqué correctamente los <b>Opcionales</b> y los <b>Obligatorios</b>.</p>
+    <p class="guia" id="pendIntro">Ve a la <b>pestaña Pendientes</b> y clasifica los gastos que no logré determinar (<span id="nPend"></span>)</p>
+    <p class="nota">Si no te acuerdas de un gasto puntual, sigue adelante. Uno solo no cambia el resultado del ejercicio.</p>
     <div class="avance">
       <div class="t"><span id="avTxt"></span><span id="avPct"></span></div>
       <div class="b"><i id="avBar"></i></div>
       <div class="filtro" role="group" aria-label="Filtrar comercios">
-        <button type="button" data-f="pend" class="on">Para clasificar</button>
+        <button type="button" data-f="pend" class="on">Pendientes</button>
         <button type="button" data-f="hechos">Clasificados</button>
       </div>
     </div>
@@ -825,7 +827,9 @@ function falta(m){ return m.cat === 'otros' || (!!m.alerta && !m.toc); }
 function porClasificar(){ return COMS.filter(function(c){ return falta(META[c.clave]); }); }
 function pintaComercios(){
   var nP = porClasificar().length;
-  document.querySelector('.filtro [data-f=pend]').textContent = 'Para clasificar (' + nP + ')';
+  document.querySelector('.filtro [data-f=pend]').textContent = 'Pendientes (' + nP + ')';
+  $('#nPend').textContent = nP;
+  $('#pendIntro').hidden = nP === 0;
   document.querySelector('.filtro [data-f=hechos]').textContent = 'Clasificados (' + (COMS.length - nP) + ')';
   var cont = $('#listaCom'); cont.innerHTML = '';
   var lista = COMS.filter(function(c){

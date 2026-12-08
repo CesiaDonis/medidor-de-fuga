@@ -1422,7 +1422,10 @@ function pintaAhorro(R){
   AH.vacio = !subs.length && !AH.cats.length;
   if(AH.vacio){
     pasos.className = 'aviso suave';
-    pasos.innerHTML = '<b>No encontramos gastos opcionales para ajustar en estos estados.</b> Si alguno sí es opcional, vuelve a clasificar y márcalo como opcional.';
+    pasos.innerHTML = '<b>No encontramos gastos opcionales para ajustar en estos estados.</b> Revisa tus categorías: puede ser que hayas marcado todos tus gastos como obligatorios. Si alguno sí es opcional, márcalo así y vuelve a hacer tu análisis.';
+    var bRev = el('button', 'btn sec', 'Revisar mis categorías'); bRev.type = 'button'; bRev.style.marginTop = '10px'; bRev.style.width = '100%';
+    bRev.addEventListener('click', function(){ abreClasificar(); });
+    pasos.appendChild(bRev);
   }
   actualizaAhorro();
 }
@@ -1487,7 +1490,7 @@ function actualizaAhorro(){
   var g = $('#gran'); g.innerHTML = '';
   g.appendChild(el('div', 'k', 'Puedes recuperar mensualmente'));
   var v = el('div', 'v', fmt10(mes)); v.appendChild(el('small', null, ' al mes')); g.appendChild(v);
-  g.appendChild(el('div', 't', nDec ? 'con ' + (nDec === 1 ? 'esta decisión' : 'estas ' + nDec + ' decisiones') + '.' : AH.vacio ? 'No encontramos gastos opcionales para ajustar en estos estados.' : 'Todavía no eliges ninguna acción. Marca abajo las suscripciones que cancelarías y mueve las barritas de lo que estás dispuesta a bajar.'));
+  g.appendChild(el('div', 't', nDec ? 'con ' + (nDec === 1 ? 'esta decisión' : 'estas ' + nDec + ' decisiones') + '.' : AH.vacio ? 'No encontramos gastos opcionales para ajustar en estos estados. Revisa si marcaste todos tus gastos como obligatorios.' : 'Todavía no eliges ninguna acción. Marca abajo las suscripciones que cancelarías y mueve las barritas de lo que estás dispuesta a bajar.'));
   // proyección
   var pj = $('#proy'); pj.innerHTML = ''; var libAcum = 0, totalLib = 0, seis = 0;
   for(var i = 1; i <= 6; i++){

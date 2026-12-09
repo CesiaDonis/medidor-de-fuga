@@ -252,6 +252,76 @@ table.lista td.num{text-align:right;font-variant-numeric:tabular-nums;white-spac
   body{background:#fff}
   .caja-b,.sec-a,.gran{break-inside:avoid}
 }
+
+/* ===== estilo tarjetas redondeadas y píldoras (colores y fuentes de marca) ===== */
+:root{--r:20px;--r-s:12px;--sombra:0 1px 2px rgba(24,56,78,.06),0 4px 14px rgba(24,56,78,.06)}
+main{padding-top:28px}
+h2{font-size:28px}
+.btn{border-radius:999px;text-transform:none;letter-spacing:0;font-size:15.5px;font-weight:700;padding:12px 22px}
+.btn.sec{background:var(--panel);border:1px solid var(--linea)}
+.btn.sec:hover{background:var(--panel)}
+.pasos button{border-radius:999px;padding:8px 16px}
+select,input[type=text],input[type=number],input[type=password]{border-radius:var(--r-s)}
+.drop{border-radius:var(--r);border:2px dashed rgba(24,56,78,.22);padding:28px 18px}
+.archivos li{border-radius:var(--r-s)}
+.privado,.aviso,.instr{border-radius:var(--r);border-left:none;border:1px solid var(--linea)}
+.privado{background:rgba(179,202,168,.3);border-color:rgba(179,202,168,.8)}
+.aviso{background:rgba(165,69,28,.06);border-color:rgba(165,69,28,.25)}
+.aviso.suave{background:rgba(179,202,168,.3);border-color:rgba(179,202,168,.8)}
+.instr{background:var(--panel);box-shadow:var(--sombra)}
+.barra-prog,.barra-prog i{border-radius:999px}
+
+/* clasificar */
+.avance{border-bottom:none;padding-bottom:12px}
+.avance .b,.avance .b i{border-radius:999px}
+.avance .b i{background:var(--petroleo)}
+.filtro{background:rgba(24,56,78,.08);border-radius:999px;padding:4px;gap:4px;flex-wrap:nowrap}
+.filtro button{border:none;background:none;border-radius:999px;color:rgba(29,50,67,.85)}
+.filtro button.on{background:var(--panel);color:var(--petroleo);box-shadow:0 1px 3px rgba(24,56,78,.18)}
+.com{border-radius:var(--r);padding:16px 18px;margin-top:12px;box-shadow:var(--sombra)}
+.com.pend{border-left:1px solid var(--linea)}
+.com select{border-radius:var(--r-s)}
+.seg{border-radius:999px;padding:3px;background:rgba(24,56,78,.06);border:none;gap:2px}
+.seg button{border-radius:999px;background:none;min-height:36px;padding:7px 12px}
+.alerta{border-radius:var(--r-s);padding:9px 12px}
+.tag{display:block;flex:0 0 auto;width:max-content;margin-right:100%;margin-bottom:6px;background:var(--petroleo);color:#F5F0E7;padding:3px 10px;border-radius:999px;font-size:10.5px;letter-spacing:.06em}
+.tag.rev{background:rgba(148,96,10,.14);color:var(--ambar)}
+.pie-fijo{background:rgba(250,248,243,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+
+/* pestañas de análisis: píldoras */
+.tabs{border-bottom:none;background:#E9E3D8;border-radius:999px;padding:4px;gap:4px;top:8px;margin-top:10px;box-shadow:0 0 0 8px var(--crema-cl)}
+.tab{background:none;border:none;border-radius:999px;box-shadow:none;padding:11px 10px;letter-spacing:.04em}
+.tab:hover{background:rgba(24,56,78,.08)}
+.tab[aria-selected=true]{background:var(--petroleo);color:#F5F0E7;box-shadow:0 2px 8px rgba(24,56,78,.25)}
+.tab[aria-selected=true]::after{content:none}
+.tab:not([aria-selected=true])::after{margin-top:1px}
+
+/* resultados */
+.tiles{gap:10px}
+.tiles div{border-radius:var(--r);padding:16px}
+.caja-b,.an-caja{border-radius:var(--r);box-shadow:var(--sombra);padding:18px}
+.an-caja table.lista{border-radius:var(--r);overflow:hidden}
+.g-b{border-radius:999px}
+.deuda-barra{border-radius:999px;overflow:hidden}
+.esc{gap:6px}
+.esc div{border-radius:var(--r-s)}
+.top-i{align-items:center}
+.top-n{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(240,160,112,.28);font-size:24px}
+.tabla input{border-radius:10px}
+details.mini summary{padding:6px 0}
+
+/* ahorro */
+.gran{border-radius:var(--r);box-shadow:0 6px 0 var(--hondo);margin-bottom:8px}
+.sec-a{border-radius:var(--r);border:1px solid var(--linea);border-top:1px solid var(--linea);padding:0 0 16px;overflow:hidden;box-shadow:var(--sombra)}
+.sec-a>*{margin-left:18px;margin-right:18px}
+.sec-a>.cab{margin:0 0 4px;padding:14px 18px;background:rgba(216,201,179,.45)}
+.sub-l input{border-radius:6px}
+.anual{border-radius:var(--r-s);flex-wrap:wrap}
+.aj input[type=range]{accent-color:var(--petroleo)}
+.sug{border-radius:999px;border-style:solid;background:rgba(165,69,28,.06)}
+.proy{padding:6px 18px}
+.modal-caja{border-radius:var(--r);border-top:none;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal-caja .seg{display:flex}
 </style>
 </head>
 <body>

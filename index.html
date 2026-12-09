@@ -1282,7 +1282,12 @@ function datosResultados(R){
 
   // top 5
   var gastoReal = suma(cats.map(function(k){ return R.porCat[k]; })) || 1;
-  A.top = comercios().filter(function(c){ return META[c.clave].cat !== 'banco'; }).slice(0, 5).map(function(c){
+  // solo lo que se repite: en al menos la mitad de los meses (mínimo 2); con un solo mes, al menos 2 compras
+  A.minMeses = M < 2 ? 1 : Math.max(2, Math.ceil(M / 2));
+  A.top = comercios().filter(function(c){
+    if(META[c.clave].cat === 'banco') return false;
+    return M < 2 ? c.n >= 2 : c.nMeses >= A.minMeses;
+  }).slice(0, 5).map(function(c){
     var m = META[c.clave];
     var porMes = E.map(function(e, j){ return suma(c.movs.filter(function(x){ return x.e === j; }).map(function(x){ return x.mv.monto; })); });
     var txt = c.n + (c.n === 1 ? ' compra' : ' compras') + ' en ' + c.nMeses + (c.nMeses === 1 ? ' mes' : ' meses') + ', ' + fmt(c.total) + ' en total. ' + catInfo(m.cat).nom + ', marcado como ' + (m.ob ? 'obligatorio' : 'opcional') + '.';
@@ -1291,7 +1296,7 @@ function datosResultados(R){
       var cambio = (porMes[M - 1] - porMes[0]) / porMes[0];
       if(Math.abs(cambio) >= 0.25) txt += ' ' + (cambio > 0 ? 'Subió' : 'Bajó') + ' ' + Math.abs(Math.round(cambio * 100)) + '% del primer al último mes.';
     }
-    return {cifra:fmt(c.total / M) + ' al mes · ' + Math.round(c.total / gastoReal * 100) + '% del gasto', titulo:c.nombre, texto:txt};
+    return {cifra:fmt(c.total / M) + ' al mes · ' + (M < 2 ? c.n + ' compras' : 'en ' + c.nMeses + ' de ' + M + ' meses') + ' · ' + Math.round(c.total / gastoReal * 100) + '% del gasto', titulo:c.nombre, texto:txt};
   });
 
   // 3. deuda
@@ -1391,7 +1396,11 @@ function pintaResultados(R){
   function add(titulo, nota, nodo){ var s = secAn(titulo, nota); s.appendChild(nodo); t.appendChild(s); }
 
   if(A.gasto.length) add('En qué se va el gasto real', 'Solo compras del mes. No incluye cuotas a meses, intereses ni cargos del banco.', gGasto(A));
-  if(A.top.length) add('Los cinco que más pesan', 'Lo que salta al cruzar todos los meses que subiste.', gTop(A));
+  var M_ = A.meses.length;
+  add('Los cinco que más pesan', M_ < 2
+      ? 'Los gastos que se repitieron en el mes, por lo que pesan. Con un solo estado de cuenta no se puede saber qué se repite cada mes: sube más meses para verlo.'
+      : 'Los gastos que se repiten en al menos ' + A.minMeses + ' de tus ' + M_ + ' meses, por lo que pesan al mes. Una compra grande de una sola vez no entra aquí.',
+    A.top.length ? gTop(A) : el('p', 'nota', M_ < 2 ? 'No hubo comercios con más de una compra en el mes.' : 'Ningún gasto se repite en al menos ' + A.minMeses + ' de los ' + M_ + ' meses.'));
   if(A.deuda) add('De qué está hecha la deuda', 'No todo el saldo cuesta lo mismo. La parte a meses se acaba sola; la revolvente genera intereses.', gDeuda(A));
   if(A.pagos) add('Lo que pedía el banco contra lo que pagaste', 'El pago para no generar intereses de cada corte, y lo que abonaste.', gPagos(A));
   if(A.saldos) add('Cómo se movió el saldo', 'Saldo al corte' + (A.saldos.some(function(x){ return x.limite > 0; }) ? ', contra el límite de la tarjeta.' : '.'), gSaldo(A));

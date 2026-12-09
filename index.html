@@ -508,7 +508,7 @@ var REGLAS = [
 // comercios que se marcan para que la clienta los revise
 var ALERTAS = [
   [/\b(UBER(?! ?EATS)|DIDI(?! ?FOOD)|CABIFY|INDRIVE|BEAT)\b/, 'op', '¿Es tu transporte para ir a trabajar o a la escuela? Si es así, cámbialo a obligatorio.'],
-  [/(AMAZON|AMZN|MERCADO ?LIBRE|MERCADOPAGO|MERPAGO|TEMU|SHEIN|COPPEL|LIVERPOOL)/, 'op', 'Si aquí compras cosas de la casa (pañales, limpieza, despensa), cámbialo a obligatorio o a otra categoría.'],
+  [/(AMAZON(?! ?PRIME)|AMZN(?! ?PRIME)|MERCADO ?LIBRE|MERCADOPAGO|MERPAGO|TEMU|SHEIN|COPPEL|LIVERPOOL)/, 'op', 'Si aquí compras cosas de la casa (pañales, limpieza, despensa), cámbialo a obligatorio o a otra categoría.'],
   [/(WAL ?MART|COSTCO|SAMS|SAM S CLUB|SORIANA|CHEDRAUI|PRICESMART)/, 'ob', 'Aquí suele mezclarse la despensa con antojos y ropa. Si es así, recuérdalo cuando ajustes tu gasto.'],
   [/(FARMACIA|BENAVIDES|GUADALAJARA|SIMILARES|SAN PABLO|CRUZ VERDE)/, 'ob', 'Si aquí también compras maquillaje, dulces o snacks, una parte es opcional.'],
   [/(PAYPAL|CLIP|SQ \*|MERPAGO)/, 'op', 'Es un pago por plataforma: el nombre no dice qué compraste. Si no lo recuerdas, déjalo así.']

@@ -322,6 +322,10 @@ details.mini summary{padding:6px 0}
 .proy{padding:6px 18px}
 .modal-caja{border-radius:var(--r);border-top:none;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .modal-caja .seg{display:flex}
+.com .ctl{display:flex;flex-wrap:nowrap;gap:8px;align-items:center}
+.com select{max-width:100%;flex:0 1 auto;min-width:0;text-overflow:ellipsis}
+.com .seg{flex:none}
+@media (max-width:420px){.com .seg button{padding:7px 9px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -503,7 +507,7 @@ var REGLAS = [
 
 // comercios que se marcan para que la clienta los revise
 var ALERTAS = [
-  [/\b(UBER|DIDI|CABIFY|INDRIVE|BEAT)\b/, 'op', '¿Es tu transporte para ir a trabajar o a la escuela? Si es así, cámbialo a obligatorio.'],
+  [/\b(UBER(?! ?EATS)|DIDI(?! ?FOOD)|CABIFY|INDRIVE|BEAT)\b/, 'op', '¿Es tu transporte para ir a trabajar o a la escuela? Si es así, cámbialo a obligatorio.'],
   [/(AMAZON|AMZN|MERCADO ?LIBRE|MERCADOPAGO|MERPAGO|TEMU|SHEIN|COPPEL|LIVERPOOL)/, 'op', 'Si aquí compras cosas de la casa (pañales, limpieza, despensa), cámbialo a obligatorio o a otra categoría.'],
   [/(WAL ?MART|COSTCO|SAMS|SAM S CLUB|SORIANA|CHEDRAUI|PRICESMART)/, 'ob', 'Aquí suele mezclarse la despensa con antojos y ropa. Si es así, recuérdalo cuando ajustes tu gasto.'],
   [/(FARMACIA|BENAVIDES|GUADALAJARA|SIMILARES|SAN PABLO|CRUZ VERDE)/, 'ob', 'Si aquí también compras maquillaje, dulces o snacks, una parte es opcional.'],
@@ -877,6 +881,13 @@ function avance(){
   $('#avBar').style.width = p + '%';
   $('#pieTxt').textContent = p >= 80 ? 'Con esto ya alcanza para un buen análisis.' : 'Clasifica lo que recuerdes. Lo de arriba es lo que más pesa.';
 }
+var _cvs;
+function anchoSel(sel){
+  var o = sel.options[sel.selectedIndex]; if(!o) return;
+  _cvs = _cvs || document.createElement('canvas');
+  var cx = _cvs.getContext('2d'); cx.font = '500 15px Manrope, system-ui, sans-serif';
+  sel.style.width = Math.ceil(cx.measureText(o.textContent).width + 48) + 'px';
+}
 function opcionesCategoria(sel, actual){
   sel.innerHTML = '';
   function grupo(et, ids){
@@ -926,7 +937,7 @@ function filaComercio(c){
   d.appendChild(el('div', 'dt', c.n + (c.n === 1 ? ' compra' : ' compras') + ' · ' + ej));
   var ctl = el('div', 'ctl'), sel = el('select');
   sel.setAttribute('aria-label', 'Categoría de ' + c.nombre);
-  opcionesCategoria(sel, m.cat);
+  opcionesCategoria(sel, m.cat); anchoSel(sel);
   var seg = el('div', 'seg'), bOb = el('button', 'ob', 'Obligatorio'), bOp = el('button', 'op', 'Opcional');
   bOb.type = bOp.type = 'button';
   seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Obligatorio u opcional');
@@ -938,12 +949,12 @@ function filaComercio(c){
     if(sel.value === '__nueva'){
       nuevaCategoria().then(function(id){
         if(id){ m.cat = id; m.ob = obPorDefecto(id); }
-        Array.prototype.forEach.call(document.querySelectorAll('#listaCom select'), function(s){ opcionesCategoria(s, s.value === '__nueva' ? m.cat : s.value); });
+        Array.prototype.forEach.call(document.querySelectorAll('#listaCom select'), function(s){ opcionesCategoria(s, s.value === '__nueva' ? m.cat : s.value); anchoSel(s); });
         sel.value = m.cat; pintaSeg(); d.classList.toggle('pend', m.cat === 'otros'); avance();
       });
       return;
     }
-    m.cat = sel.value; m.ob = obPorDefecto(m.cat); m.toc = true; pintaSeg();
+    m.cat = sel.value; m.ob = obPorDefecto(m.cat); m.toc = true; pintaSeg(); anchoSel(sel);
     d.classList.toggle('pend', m.cat === 'otros'); avance();
   });
   ctl.appendChild(sel); ctl.appendChild(seg); d.appendChild(ctl);
